@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#E9EEF6">
+<title>English Harian</title>
+<script>
+/* =====================================================================
+   DATA KONTEN - bagian ini aman diedit sendiri.
+   Aturan: teks selalu dalam tanda kutip dua, tiap baris diakhiri koma
+   kecuali baris terakhir. Simpan file, lalu muat ulang halaman.
+   ===================================================================== */
+
+/* KATA KERJA TAK BERATURAN (irregular)
+   Urutan: Verb 1, Verb 2, Verb 3, arti, contoh Verb 2, contoh Verb 3
+   Contoh Verb 2 harus punya penanda waktu lampau (yesterday, last night, ago ...).
+   Contoh Verb 3 harus memakai have / has / haven't / hasn't. */
+const VERBS_IRREGULAR = [
+["eat","ate","eaten","makan","I ate fried rice last night.","I have already eaten lunch."],
+["go","went","gone","pergi","We went to the beach last week.","She has gone home."],
+["buy","bought","bought","membeli","He bought a new phone yesterday.","I haven't bought new shoes yet."],
+["take","took","taken","mengambil, naik (kendaraan)","I took a bus this morning.","I haven't taken a shower yet."],
+["see","saw","seen","melihat","I saw your sister yesterday.","Have you seen my keys?"],
+["do","did","done","melakukan, mengerjakan","I did my homework last night.","She has done her homework."],
+["write","wrote","written","menulis","He wrote a long message last night.","I have written two pages."],
+["get","got","gotten / got","mendapat, sampai, menjadi","I got home late last night.","It has gotten really hot."],
+["have","had","had","punya, makan (breakfast/lunch)","We had dinner at home last night.","I have just had breakfast."],
+["come","came","come","datang","My friend came to my house yesterday.","The bus hasn't come yet."],
+["make","made","made","membuat","She made a cake last weekend.","I have made some coffee."],
+["say","said","said","berkata","He said hello to me this morning.","She has said that many times."],
+["tell","told","told","memberi tahu, menceritakan","She told me a funny story last night.","I have told him already."],
+["know","knew","known","tahu, kenal","I knew the answer yesterday.","I have known her for years."],
+["think","thought","thought","berpikir","I thought about you last night.","I have thought about it."],
+["find","found","found","menemukan","I found my wallet this morning.","Have you found your phone?"],
+["give","gave","given","memberi","My mom gave me some money yesterday.","He has given me his number."],
+["leave","left","left","pergi, meninggalkan","The train left ten minutes ago.","She has already left the office."],
+["feel","felt","felt","merasa","I felt so tired last night.","I have felt better since Monday."],
+["put","put","put","menaruh","I put your bag on the table an hour ago.","I have put the milk in the fridge."],
+["bring","brought","brought","membawa","She brought some snacks yesterday.","I have brought an umbrella."],
+["meet","met","met","bertemu","I met an old friend last weekend.","Have you met my brother?"],
+["speak","spoke","spoken","berbicara","I spoke to my boss this morning.","I have never spoken to him."],
+["read","read","read","membaca (Verb 2 dan 3 dibaca red)","I read that book last month.","Have you read my message?"],
+["sleep","slept","slept","tidur","I slept for nine hours last night.","I haven't slept well this week."],
+["wake up","woke up","woken up","bangun (tidur)","I woke up late this morning.","He hasn't woken up yet."],
+["drink","drank","drunk","minum","He drank two cups of tea this morning.","I have drunk too much coffee today."],
+["pay","paid","paid","membayar","I paid the bill yesterday.","Have you paid for the food?"],
+["send","sent","sent","mengirim","I sent you a photo an hour ago.","She has just sent me a message."],
+["spend","spent","spent","menghabiskan (uang, waktu)","We spent a lot of money last weekend.","I have spent all my money."],
+["lose","lost","lost","kehilangan, kalah","He lost his keys yesterday.","I have lost my wallet."],
+["forget","forgot","forgotten","lupa","I forgot your birthday last year.","I have forgotten his name."],
+["understand","understood","understood","mengerti","I understood the lesson yesterday.","I have never understood this game."],
+["sit","sat","sat","duduk","We sat near the window last night.","I have sat here for two hours."],
+["stand","stood","stood","berdiri","I stood on the bus for an hour yesterday.","He has stood there since nine."],
+["run","ran","run","berlari","I ran in the park this morning.","I have never run so fast."],
+["drive","drove","driven","menyetir","My dad drove us to the airport yesterday.","I have never driven at night."],
+["ride","rode","ridden","naik (motor, sepeda, kuda)","I rode my motorbike to work yesterday.","Have you ever ridden a horse?"],
+["break","broke","broken","memecahkan, merusak","I broke a glass this morning.","Someone has broken the window."],
+["wear","wore","worn","memakai (baju)","She wore a red dress last night.","I have never worn a suit."],
+["choose","chose","chosen","memilih","I chose the blue one yesterday.","Have you chosen a movie yet?"],
+["hear","heard","heard","mendengar","I heard a strange noise last night.","Have you heard the news?"],
+["keep","kept","kept","menyimpan, terus-menerus","He kept my book last week.","I have kept all your photos."],
+["sell","sold","sold","menjual","We sold our old car last month.","They have sold the house."],
+["cut","cut","cut","memotong","I cut my hair last week.","She has cut the cake."],
+["begin","began","begun","mulai","The movie began ten minutes ago.","The class has already begun."],
+["teach","taught","taught","mengajar","My sister taught me to swim last year.","He has taught English for five years."],
+["catch","caught","caught","menangkap, terkena (flu)","I caught a cold last week.","The cat has caught a mouse."],
+["win","won","won","menang","Our team won the game last night.","We have won three games."],
+["fly","flew","flown","terbang","We flew to Bali last month.","Have you ever flown at night?"],
+["sing","sang","sung","menyanyi","We sang all night last Saturday.","She has never sung in public."],
+["swim","swam","swum","berenang","I swam in the sea last weekend.","I have never swum in a lake."],
+["build","built","built","membangun","They built this house ten years ago.","He has built a small house."],
+["fall","fell","fallen","jatuh","He fell off his bike yesterday.","The baby has fallen asleep."],
+["grow","grew","grown","tumbuh, menanam","My plant grew a lot last month.","Your son has grown so much!"],
+["hold","held","held","memegang","She held my hand last night.","I have never held a baby."],
+["hurt","hurt","hurt","menyakiti, sakit","I hurt my back yesterday.","He has hurt his leg."],
+["cost","cost","cost","berharga (harga)","The ticket cost fifty thousand rupiah yesterday.","This trip has cost a lot of money."],
+["show","showed","shown","menunjukkan","He showed me his new house yesterday.","I have shown her the photos."],
+["throw","threw","thrown","melempar, membuang (throw away)","I threw the ball to him yesterday.","Have you thrown away the trash?"],
+["hide","hid","hidden","menyembunyikan, bersembunyi","The cat hid under the bed last night.","She has hidden the gift."],
+["draw","drew","drawn","menggambar","My son drew a dog yesterday.","I have drawn a map for you."],
+["steal","stole","stolen","mencuri","Someone stole my helmet last night.","Someone has stolen my bike."],
+["hit","hit","hit","memukul, menabrak","The ball hit my face yesterday.","The car has hit a tree."],
+["fight","fought","fought","bertengkar, berkelahi","They fought about money last night.","We have never fought."],
+["lend","lent","lent","meminjamkan","He lent me some money last week.","I have lent her my jacket."],
+["become","became","become","menjadi","They became friends two years ago.","He has become a good cook."],
+["bite","bit","bitten","menggigit","A dog bit me last year.","A mosquito has bitten my arm."],
+["blow","blew","blown","meniup","She blew out the candles last night.","The wind has blown the door open."],
+["feed","fed","fed","memberi makan","I fed the cat this morning.","Have you fed the fish yet?"],
+["hang","hung","hung","menggantung","I hung my shirt by the door last night.","She has hung the clothes outside."],
+["mean","meant","meant","bermaksud, berarti","I meant to call you last night.","He has never meant to hurt you."],
+["quit","quit","quit","berhenti (kerja, kebiasaan)","He quit his job last month.","My uncle has quit smoking."],
+["shake","shook","shaken","mengguncang, mengocok","I shook the bottle a minute ago.","Have you shaken the bottle?"],
+["sweep","swept","swept","menyapu","I swept the floor this morning.","She has swept the kitchen."],
+["set","set","set","menyetel, menata","I set my alarm for six last night.","I have set the table."],
+["freeze","froze","frozen","membeku, macet (HP)","My phone froze an hour ago.","The water has frozen."],
+["forgive","forgave","forgiven","memaafkan","She forgave me last week.","I have forgiven him."],
+["tear","tore","torn","merobek","I tore my jeans yesterday.","He has torn the paper."],
+["let","let","let","membiarkan","My boss let me go home early yesterday.","They have let us use the room."],
+["shut","shut","shut","menutup","I shut the door a minute ago.","She has shut all the windows."],
+["be","was / were","been","adalah, ada, berada (be verb: am/is/are)","I was at home last night.","I have been busy this week."]
+];
+
+/* KATA KERJA BERATURAN (regular): Verb 2 dan Verb 3 sama, berakhiran -ed */
+const VERBS_REGULAR = [
+["call","called","called","menelepon, memanggil","I called my mother last night.","She hasn't called me yet."],
+["watch","watched","watched","menonton","We watched a movie last night.","I have watched this movie twice."],
+["work","worked","worked","bekerja","I worked until nine last night.","He has worked here for two years."],
+["play","played","played","bermain","They played football yesterday.","I have never played this game."],
+["cook","cooked","cooked","memasak","My mom cooked soup last night.","I haven't cooked dinner yet."],
+["clean","cleaned","cleaned","membersihkan","I cleaned my room this morning.","She has just cleaned the kitchen."],
+["wash","washed","washed","mencuci","I washed my motorbike yesterday.","Have you washed your hands?"],
+["talk","talked","talked","berbicara, mengobrol","We talked for hours last night.","I have talked to him about it."],
+["ask","asked","asked","bertanya, meminta","He asked me a question yesterday.","I have asked her many times."],
+["answer","answered","answered","menjawab","She answered my message an hour ago.","He hasn't answered my call yet."],
+["help","helped","helped","membantu","My friend helped me yesterday.","You have helped me a lot."],
+["walk","walked","walked","berjalan kaki","We walked home last night.","I have walked five kilometers today."],
+["wait","waited","waited","menunggu","I waited for you yesterday.","We have waited for an hour."],
+["want","wanted","wanted","ingin","I wanted to sleep early last night.","I have always wanted a cat."],
+["need","needed","needed","membutuhkan","I needed your help yesterday.","I have needed a break all week."],
+["like","liked","liked","suka","I liked the food last night.","She has always liked music."],
+["love","loved","loved","mencintai, sangat suka","We loved the show last night.","I have always loved the sea."],
+["live","lived","lived","tinggal, hidup","I lived in Bandung two years ago.","We have lived here since 2020."],
+["study","studied","studied","belajar","I studied English last night.","He has studied all day."],
+["try","tried","tried","mencoba","I tried a new cafe last week.","Have you ever tried durian?"],
+["start","started","started","mulai","I started my new job last month.","The movie has already started."],
+["finish","finished","finished","menyelesaikan, selesai","I finished work at five yesterday.","I haven't finished my homework yet."],
+["stop","stopped","stopped","berhenti","The rain stopped an hour ago.","The rain has stopped."],
+["open","opened","opened","membuka","He opened the window this morning.","The shop hasn't opened yet."],
+["close","closed","closed","menutup","They closed the shop at nine last night.","The bank has already closed."],
+["use","used","used","menggunakan","I used your laptop yesterday.","Have you ever used this app?"],
+["visit","visited","visited","mengunjungi","We visited my grandma last weekend.","I have visited Bali twice."],
+["stay","stayed","stayed","tinggal sementara, tetap","I stayed at home last weekend.","She has stayed with us since Monday."],
+["travel","traveled","traveled","bepergian","They traveled to Yogyakarta last year.","I have never traveled alone."],
+["arrive","arrived","arrived","tiba","We arrived at the hotel an hour ago.","My package hasn't arrived yet."],
+["move","moved","moved","pindah, bergerak","She moved to Jakarta last year.","They have moved to a new house."],
+["miss","missed","missed","ketinggalan, rindu","I missed the bus this morning.","I have missed you so much."],
+["change","changed","changed","mengubah, ganti","I changed my password last week.","You have changed a lot."],
+["listen","listened","listened","mendengarkan","I listened to music last night.","Have you listened to this song?"],
+["look","looked","looked","melihat, terlihat","You looked tired yesterday.","I have looked everywhere."],
+["learn","learned","learned","belajar, mempelajari","I learned ten new words yesterday.","I have learned a lot this month."],
+["remember","remembered","remembered","ingat","I remembered his name last night.","She has always remembered my birthday."],
+["enjoy","enjoyed","enjoyed","menikmati","We enjoyed the party last night.","I have really enjoyed this trip."],
+["laugh","laughed","laughed","tertawa","We laughed a lot last night.","I have never laughed so much."],
+["cry","cried","cried","menangis","The baby cried all night last night.","He has cried all morning."],
+["smile","smiled","smiled","tersenyum","She smiled at me yesterday.","He hasn't smiled all day."],
+["dance","danced","danced","menari","They danced at the party last Saturday.","I have never danced in public."],
+["order","ordered","ordered","memesan","We ordered pizza last night.","Have you ordered the food yet?"],
+["check","checked","checked","memeriksa","I checked my phone a minute ago.","I have just checked the door."],
+["charge","charged","charged","mengisi baterai","I charged my phone last night.","I haven't charged my laptop yet."],
+["download","downloaded","downloaded","mengunduh","I downloaded the app yesterday.","Have you downloaded the file?"],
+["share","shared","shared","membagikan","She shared a funny video last night.","He has shared his location."],
+["post","posted","posted","mengunggah","He posted a photo an hour ago.","I haven't posted anything this week."],
+["save","saved","saved","menyimpan, menabung","I saved the file yesterday.","She has saved a lot of money."],
+["join","joined","joined","bergabung, ikut","He joined our group last month.","I have just joined a gym."],
+["invite","invited","invited","mengundang","They invited me to a party last week.","Have you invited your friends?"],
+["agree","agreed","agreed","setuju","We agreed on the price yesterday.","She has agreed to help."],
+["decide","decided","decided","memutuskan","I decided to stay last night.","Have you decided yet?"],
+["plan","planned","planned","merencanakan","We planned this trip last month.","They have planned everything."],
+["happen","happened","happened","terjadi","It happened two days ago.","What has happened here?"],
+["rain","rained","rained","hujan","It rained all day yesterday.","It hasn't rained this week."],
+["park","parked","parked","memarkir","I parked near the gate this morning.","He has parked the car."],
+["carry","carried","carried","membawa, mengangkat","I carried your bag yesterday.","She has carried that box all day."],
+["fix","fixed","fixed","memperbaiki","My dad fixed the fan last weekend.","Have you fixed your laptop yet?"],
+["book","booked","booked","memesan (tiket, kamar)","I booked a room last night.","We have booked the tickets."],
+["borrow","borrowed","borrowed","meminjam","I borrowed his charger yesterday.","She has borrowed my umbrella."],
+["return","returned","returned","mengembalikan, kembali","I returned the book last week.","He hasn't returned my money yet."],
+["practice","practiced","practiced","berlatih","I practiced speaking last night.","I haven't practiced today."],
+["relax","relaxed","relaxed","bersantai","We relaxed at the beach last Sunday.","I haven't relaxed all week."],
+["exercise","exercised","exercised","berolahraga","I exercised this morning.","She has exercised every day this week."],
+["jump","jumped","jumped","melompat","The cat jumped on my bed last night.","The kids have jumped on the sofa all day."],
+["hug","hugged","hugged","memeluk","My mom hugged me this morning.","I haven't hugged her yet."],
+["hope","hoped","hoped","berharap","I hoped to see you yesterday.","I have hoped for this all year."],
+["worry","worried","worried","khawatir","I worried about you last night.","She has worried about it all week."],
+["believe","believed","believed","percaya","I believed his story last week.","I have never believed in ghosts."],
+["explain","explained","explained","menjelaskan","He explained the rules yesterday.","I have explained it twice."],
+["push","pushed","pushed","mendorong","I pushed the door a minute ago.","He has pushed the wrong button."],
+["pull","pulled","pulled","menarik","She pulled my arm yesterday.","He has pulled the chair out."],
+["paint","painted","painted","mengecat, melukis","We painted the wall last weekend.","They have painted the house white."],
+["cancel","canceled","canceled","membatalkan","He canceled the order an hour ago.","They have canceled the trip."],
+["fill","filled","filled","mengisi","I filled the bottle this morning.","I haven't filled the tank yet."],
+["deliver","delivered","delivered","mengantar (paket)","He delivered the food an hour ago.","They haven't delivered my package yet."],
+["follow","followed","followed","mengikuti","I followed her on Instagram last night.","The dog has followed me home."],
+["smell","smelled","smelled","mencium bau, berbau","The kitchen smelled good last night.","I have never smelled this before."],
+["turn off","turned off","turned off","mematikan (lampu, alat)","I turned off the light an hour ago.","Have you turned off the fan?"]
+];
+
+/* TENSE. Tanda {1:..} {2:..} {3:..} mewarnai Verb 1, Verb 2, Verb 3. */
+const TENSES = [
+{"id":"present","name":"Present simple","use":"Kebiasaan dan fakta","markers":["every day","always","usually","sometimes"],"pattern":"subjek + {1:Verb 1} (he/she/it + {1:-s})","pos":"She {1:eats} rice every day.","neg":"She doesn't {1:eat} rice every day.","ask":"Does she {1:eat} rice every day?","note":"Negatif dan tanya memakai helper do/does. Setelah do/does, kata kerja kembali ke bentuk dasar (eat)."},
+{"id":"cont","name":"Present continuous","use":"Sedang terjadi sekarang","markers":["now","right now","at the moment"],"pattern":"am/is/are + {1:Verb 1}-ing","pos":"I am {1:cooking} now.","neg":"I'm not {1:cooking} now.","ask":"Are you {1:cooking} now?","note":"Be verb (am/is/are) wajib ada, dan kata kerjanya wajib berakhiran -ing (cooking)."},
+{"id":"past","name":"Past simple","use":"Selesai di waktu lampau","markers":["yesterday","last night","two days ago"],"pattern":"subjek + {2:Verb 2}","pos":"We {2:went} home last night.","neg":"We didn't {1:go} home last night.","ask":"Did you {1:go} home last night?","note":"Kalimat positif memakai Verb 2 (went), tanpa was/were. Setelah did/didn't kembali ke kata kerja dasar (go)."},
+{"id":"perfect","name":"Present perfect","use":"Sudah, baru saja, belum","markers":["already","just","yet","ever"],"pattern":"have/has + {3:Verb 3}","pos":"I have already {3:eaten}.","neg":"I haven't {3:eaten} yet.","ask":"Have you {3:eaten} yet?","note":"I/you/we/they memakai have, he/she/it memakai has. Setelah have/has selalu Verb 3 (eaten). Kalau ada yesterday atau last night, pakai past simple."},
+{"id":"will","name":"Future: will","use":"Keputusan spontan, janji, dugaan","markers":["tomorrow","later","soon"],"pattern":"will + {1:Verb 1}","pos":"I will {1:call} you later.","neg":"I won't {1:call} you later.","ask":"Will you {1:call} me later?","note":"Setelah will selalu kata kerja dasar (call). Bentuk negatifnya won't (will not)."},
+{"id":"going","name":"Future: going to","use":"Rencana yang sudah ada","markers":["tomorrow","tonight","next week"],"pattern":"am/is/are + going to + {1:Verb 1}","pos":"She is going to {1:cook} tonight.","neg":"She isn't going to {1:cook} tonight.","ask":"Is she going to {1:cook} tonight?","note":"Setelah going to pakai kata kerja dasar (cook). Kalau setelahnya tempat, artinya sedang menuju ke sana (I'm going to the mall)."},
+{"id":"modal","name":"want to / need to / have to","use":"Ingin, perlu, harus","markers":["now","today","tomorrow"],"pattern":"want to / need to / have to + {1:Verb 1}","pos":"I have to {1:work} today.","neg":"I don't have to {1:work} today.","ask":"Do you have to {1:work} today?","note":"He/she/it memakai wants to, needs to, has to. Setelah to selalu kata kerja dasar (work). Don't have to artinya tidak harus."}
+];
+
+/* PENANDA WAKTU untuk latihan tebak tense: [penanda, tense, contoh, penjelasan]
+   tense: present, cont, past, perfect, future */
+const MARKERS = [
+["every day","present","I drink coffee every day.","Every day = kebiasaan."],
+["always","present","She always wakes up early.","Always = kebiasaan."],
+["usually","present","We usually eat at home.","Usually = kebiasaan."],
+["every morning","present","He runs every morning.","Every morning = kebiasaan."],
+["now","cont","I am eating now.","Now = sedang berlangsung sekarang."],
+["right now","cont","They are playing right now.","Right now = tepat sekarang."],
+["at the moment","cont","She is working at the moment.","At the moment = saat ini sedang."],
+["yesterday","past","I bought a book yesterday.","Yesterday = sudah lewat dan selesai."],
+["last night","past","We watched a movie last night.","Last + waktu (last night, last week) = lampau."],
+["two days ago","past","He called me two days ago.","Ago = lampau."],
+["last week","past","She visited us last week.","Last + waktu = lampau."],
+["an hour ago","past","I ate an hour ago.","Ago = lampau, walaupun baru satu jam."],
+["yet","perfect","I haven't eaten yet.","Yet = belum / sudah belum."],
+["already","perfect","I have already eaten.","Already = sudah."],
+["just","perfect","She has just left.","Just = baru saja."],
+["ever","perfect","Have you ever tried durian?","Ever = pernah."],
+["tomorrow","future","I will call you tomorrow.","Tomorrow = akan datang."],
+["tonight","future","I am going to study tonight.","Tonight = nanti malam."],
+["next week","future","We are going to move next week.","Next + waktu = akan datang."],
+["later","future","I will do it later.","Later = nanti."]
+];
+
+/* TOPIK KELEMAHAN: soal dengan "w" berikut muncul lebih sering */
+const TOPICS = {
+"be":["Be verb + kata kerja","She was go","She went"],
+"base":["Setelah do / does / did","I didn't went","I didn't go"],
+"v3":["Setelah have / has","I haven't eat","I haven't eaten"],
+"past":["Penanda waktu lampau","I go yesterday","I went yesterday"],
+"going":["going to + kata kerja dasar","going to bought","going to buy"],
+"home":["go home tanpa to","go to home","go home"],
+"clause":["before / after + subjek + kata kerja","before went","before I went"],
+"art":["a / an dan benda tak terhitung","eat a rice","eat rice"],
+"spell":["Huruf kapital dan ejaan","english, continous","English, continuous"]
+};
+
+/* ATURAN: penjelasan yang dipakai berulang. Di soal ditulis "@nama". */
+const RULES = {
+"be":"Be verb (am/is/are/was/were) tidak boleh langsung di depan kata kerja biasa (go, eat). Be verb hanya sebelum kata sifat (tired), tempat (at home), pekerjaan (a teacher), -ing (eating), atau going to.",
+"past":"Ada penanda waktu lampau (yesterday, last night, ago), jadi kata kerjanya berubah ke Verb 2 (went, ate). Tidak perlu was/were.",
+"did":"Untuk negatif dan tanya di waktu lampau pakai helper did/didn't. Setelah did, kata kerja kembali ke bentuk dasar (go, bukan went).",
+"do":"I/you/we/they memakai helper do/don't. Setelah do, pakai kata kerja dasar (eat).",
+"does":"He/she/it memakai helper does/doesn't. Akhiran -s pindah ke does, jadi kata kerjanya kembali ke bentuk dasar (eat, bukan eats).",
+"v3":"Setelah have/has/haven't/hasn't selalu Verb 3 (eaten, gone, taken), bukan Verb 1 atau Verb 2.",
+"has":"He/she/it memakai has/hasn't, sedangkan I/you/we/they memakai have/haven't. Setelahnya Verb 3 (eaten).",
+"beq":"Kalimatnya sudah punya be verb (am/is/are/was/were). Untuk tanya, pindahkan be verb ke depan; untuk negatif, tambahkan not. Tidak perlu do/does/did.",
+"cont":"Sedang berlangsung = be verb (am/is/are) + kata kerja -ing (cooking). Dua-duanya wajib ada.",
+"will":"Setelah will/won't selalu kata kerja dasar (call). Untuk tanya, will pindah ke depan; negatifnya won't.",
+"going":"Rencana = am/is/are + going to + kata kerja dasar (buy, bukan bought atau buying).",
+"modal":"Setelah want to / need to / have to selalu kata kerja dasar (work). Untuk negatif dan tanya pakai helper do/does.",
+"home":"Home di sini berarti pulang, jadi tanpa to: go home, get home. Tetapi tempat lain memakai to (go to the office).",
+"clause":"Setelah before/after harus ada subjek lalu kata kerja (before I went). Subjek (I/she/we) jangan dihilangkan.",
+"unc":"Benda tak terhitung (food, rice, water, coffee, homework) tidak memakai article a/an.",
+"a":"Benda tunggal yang bisa dihitung butuh article a/an: a untuk bunyi konsonan (a movie), an untuk bunyi vokal (an apple).",
+"plural":"Benda jamak (shoes, friends) tidak memakai article a/an.",
+"cap":"Nama bahasa, hari, bulan, orang, kota, dan merek selalu berhuruf kapital (English, Monday, Gojek). Kata I juga selalu kapital.",
+"adj":"Tired, busy, hungry adalah kata sifat, bukan kata kerja. Kata sifat memakai be verb (am/is/are/was/were), bukan do/does/did.",
+"s":"Present simple dengan he/she/it: kata kerja ditambah -s atau -es (works, goes)."
+};
+
+/* SOAL. c = kategori: fill, helper, neg, ask, fix, trans, art, spell
+   t = tense, q = soal, o = pilihan (kalau pilihan ganda), a = jawaban benar,
+   e = penjelasan (atau "@nama aturan"), w = topik kelemahan.
+   Dalam jawaban, (a|b) berarti boleh a atau b; (kata|) berarti kata itu boleh dihilangkan. */
+const QUESTIONS = [
+{"c":"fill","t":"perfect","q":"I haven't (eat) ___ yet.","a":["eaten"],"e":"@v3","w":"v3"},
+{"c":"fill","t":"perfect","q":"She has already (go) ___ home.","a":["gone"],"e":"@v3","w":"v3"},
+{"c":"fill","t":"perfect","q":"I haven't (take) ___ a shower yet.","a":["taken"],"e":"@v3","w":"v3"},
+{"c":"fill","t":"perfect","q":"Have you (see) ___ this movie?","a":["seen"],"e":"@v3","w":"v3"},
+{"c":"fill","t":"perfect","q":"He hasn't (do) ___ his homework yet.","a":["done"],"e":"@v3","w":"v3"},
+{"c":"fill","t":"past","q":"Yesterday I (go) ___ to the mall.","a":["went"],"e":"@past","w":"past"},
+{"c":"fill","t":"past","q":"We (eat) ___ noodles last night.","a":["ate"],"e":"@past","w":"past"},
+{"c":"fill","t":"past","q":"Did you (go) ___ to work yesterday?","a":["go"],"e":"@did","w":"base"},
+{"c":"fill","t":"past","q":"I didn't (buy) ___ anything last week.","a":["buy"],"e":"@did","w":"base"},
+{"c":"fill","t":"past","q":"She didn't (call) ___ me last night.","a":["call"],"e":"@did","w":"base"},
+{"c":"fill","t":"present","q":"Does he (work) ___ every day?","a":["work"],"e":"@does","w":"base"},
+{"c":"fill","t":"present","q":"She doesn't (like) ___ spicy food.","a":["like"],"e":"@does","w":"base"},
+{"c":"fill","t":"present","q":"My brother (play) ___ games every night.","a":["plays"],"e":"@s"},
+{"c":"fill","t":"present","q":"She (go) ___ to work by train every day.","a":["goes"],"e":"@s"},
+{"c":"fill","t":"cont","q":"She is (cook) ___ dinner now.","a":["cooking"],"e":"@cont","w":"be"},
+{"c":"fill","t":"cont","q":"They are (play) ___ football right now.","a":["playing"],"e":"@cont","w":"be"},
+{"c":"fill","t":"going","q":"I am going to (buy) ___ a new bag tomorrow.","a":["buy"],"e":"@going","w":"going"},
+{"c":"fill","t":"going","q":"We are going to (watch) ___ a movie tonight.","a":["watch"],"e":"@going","w":"going"},
+{"c":"fill","t":"will","q":"I will (send) ___ you the photo later.","a":["send"],"e":"@will"},
+{"c":"fill","t":"modal","q":"He has to (work) ___ tomorrow.","a":["work"],"e":"@modal"},
+{"c":"fill","t":"modal","q":"I want to (learn) ___ English.","a":["learn"],"e":"@modal"},
+{"c":"fill","t":"past","q":"I ate breakfast before I (go) ___ to the office yesterday.","a":["went"],"e":"Seluruh ceritanya terjadi kemarin (yesterday), jadi kata kerja setelah before I juga memakai Verb 2 (went).","w":"clause"},
+
+{"c":"helper","t":"past","q":"___ you eat breakfast this morning?","o":["Did","Were","Have"],"a":["Did"],"e":"Eat adalah kata kerja, dan this morning sudah lewat, jadi helper-nya did. Were hanya untuk kata sifat, tempat, atau -ing (Were you tired?).","w":"be"},
+{"c":"helper","t":"past","q":"___ you tired last night?","o":["Did","Were","Do"],"a":["Were"],"e":"@adj","w":"be"},
+{"c":"helper","t":"present","q":"___ he busy today?","o":["Does","Is","Do"],"a":["Is"],"e":"@adj","w":"be"},
+{"c":"helper","t":"present","q":"___ you hungry now?","o":["Do","Are","Did"],"a":["Are"],"e":"@adj","w":"be"},
+{"c":"helper","t":"present","q":"___ she like coffee?","o":["Is","Does","Do"],"a":["Does"],"e":"Like adalah kata kerja, dan subjeknya she, jadi helper-nya does. Is tidak dipakai di depan kata kerja biasa (like).","w":"be"},
+{"c":"helper","t":"present","q":"___ they live in Jakarta?","o":["Are","Do","Does"],"a":["Do"],"e":"Live adalah kata kerja, dan subjeknya they, jadi helper-nya do. Are tidak dipakai di depan kata kerja biasa (live).","w":"be"},
+{"c":"helper","t":"perfect","q":"I ___ not eaten yet.","o":["am","have","did"],"a":["have"],"e":"Eaten adalah Verb 3 dan ada yet (belum), jadi helper-nya have. Be verb (am/is/are) tidak dipakai di sini.","w":"be"},
+{"c":"helper","t":"perfect","q":"She ___ just got home.","o":["is","has","have"],"a":["has"],"e":"Just = baru saja, jadi present perfect: has + Verb 3 (got/gotten). She memakai has, bukan is.","w":"be"},
+{"c":"helper","t":"perfect","q":"They ___ already left.","o":["are","has","have"],"a":["have"],"e":"@has","w":"v3"},
+{"c":"helper","t":"perfect","q":"___ he finished his homework yet?","o":["Has","Have","Is"],"a":["Has"],"e":"@has","w":"v3"},
+{"c":"helper","t":"cont","q":"What ___ you doing now?","o":["do","are","did"],"a":["are"],"e":"@cont"},
+{"c":"helper","t":"cont","q":"I ___ watching TV right now.","o":["do","am","have"],"a":["am"],"e":"@cont"},
+{"c":"helper","t":"cont","q":"The kids ___ sleeping now.","o":["is","are","do"],"a":["are"],"e":"The kids itu jamak (sama dengan they), jadi be verb-nya are. Setelahnya kata kerja -ing (sleeping)."},
+{"c":"helper","t":"past","q":"I ___ at home last night.","o":["did","was","am"],"a":["was"],"e":"At home adalah tempat, jadi pakai be verb. Karena last night, bentuknya was (I/he/she/it) atau were (you/we/they)."},
+{"c":"helper","t":"past","q":"We ___ very tired yesterday.","o":["did","was","were"],"a":["were"],"e":"Tired adalah kata sifat dan waktunya lampau. We memakai were (was hanya untuk I/he/she/it)."},
+{"c":"helper","t":"past","q":"Where ___ you go last weekend?","o":["did","were","do"],"a":["did"],"e":"Go adalah kata kerja dan last weekend sudah lewat, jadi helper-nya did. Were tidak dipakai di depan kata kerja biasa (go).","w":"be"},
+{"c":"helper","t":"past","q":"She ___ not call me yesterday.","o":["was","did","does"],"a":["did"],"e":"@did","w":"be"},
+{"c":"helper","t":"past","q":"He ___ not at the office yesterday.","o":["was","did","does"],"a":["was"],"e":"At the office adalah tempat, bukan kata kerja, jadi pakai be verb lampau (was)."},
+{"c":"helper","t":"present","q":"My sister ___ not eat meat.","o":["is","do","does"],"a":["does"],"e":"@does","w":"be"},
+{"c":"helper","t":"present","q":"I ___ not like horror movies.","o":["am","do","does"],"a":["do"],"e":"@do","w":"be"},
+{"c":"helper","t":"present","q":"She ___ a teacher.","o":["is","does","has"],"a":["is"],"e":"A teacher adalah pekerjaan, jadi pakai be verb (is)."},
+{"c":"helper","t":"going","q":"They ___ going to move next month.","o":["do","are","will"],"a":["are"],"e":"@going","w":"going"},
+{"c":"helper","t":"going","q":"___ you going to cook tonight?","o":["Do","Are","Will"],"a":["Are"],"e":"@going","w":"going"},
+{"c":"helper","t":"modal","q":"___ she want to come with us?","o":["Is","Does","Do"],"a":["Does"],"e":"@modal","w":"be"},
+{"c":"helper","t":"modal","q":"What time ___ you have to leave tomorrow?","o":["are","do","does"],"a":["do"],"e":"@modal"},
+{"c":"helper","t":"will","q":"I'm tired. I ___ cook tonight.","o":["won't","didn't","haven't"],"a":["won't"],"e":"Tonight = nanti malam, jadi masa depan. Won't (will not) diikuti kata kerja dasar (cook)."},
+{"c":"helper","t":"past","q":"___ it rain last night?","o":["Was","Did","Does"],"a":["Did"],"e":"Rain di sini kata kerja, dan last night sudah lewat, jadi helper-nya did.","w":"be"},
+{"c":"helper","t":"past","q":"The food ___ delicious last night.","o":["did","was","were"],"a":["was"],"e":"Delicious adalah kata sifat. The food sama dengan it, jadi be verb lampaunya was."},
+{"c":"helper","t":"perfect","q":"___ you ever been to Bali?","o":["Are","Did","Have"],"a":["Have"],"e":"Ever (pernah) + Verb 3 (been) = present perfect, jadi helper-nya have.","w":"v3"},
+
+{"c":"neg","t":"past","q":"I ate breakfast this morning.","a":["I did not eat breakfast this morning."],"e":"@did","w":"base"},
+{"c":"neg","t":"past","q":"She went to work yesterday.","a":["She did not go to work yesterday."],"e":"@did","w":"base"},
+{"c":"neg","t":"past","q":"We watched a movie last night.","a":["We did not watch a movie last night."],"e":"@did","w":"base"},
+{"c":"neg","t":"past","q":"He called me last night.","a":["He did not call me last night."],"e":"@did","w":"base"},
+{"c":"neg","t":"past","q":"They bought a car last year.","a":["They did not buy a car last year."],"e":"@did","w":"base"},
+{"c":"neg","t":"past","q":"I was busy yesterday.","a":["I was not busy yesterday."],"e":"@beq","w":"be"},
+{"c":"neg","t":"past","q":"They were at home last night.","a":["They were not at home last night."],"e":"@beq"},
+{"c":"neg","t":"present","q":"I drink coffee every day.","a":["I do not drink coffee every day."],"e":"@do","w":"base"},
+{"c":"neg","t":"present","q":"She likes spicy food.","a":["She does not like spicy food."],"e":"@does","w":"base"},
+{"c":"neg","t":"present","q":"He plays games every night.","a":["He does not play games every night."],"e":"@does","w":"base"},
+{"c":"neg","t":"present","q":"We live in Bandung.","a":["We do not live in Bandung."],"e":"@do","w":"base"},
+{"c":"neg","t":"present","q":"She is hungry.","a":["She is not hungry."],"e":"@beq","w":"be"},
+{"c":"neg","t":"cont","q":"I am working now.","a":["I am not working now."],"e":"@beq"},
+{"c":"neg","t":"cont","q":"They are sleeping now.","a":["They are not sleeping now."],"e":"@beq"},
+{"c":"neg","t":"perfect","q":"I have eaten.","a":["I have not eaten (yet|)."],"e":"@v3","w":"v3"},
+{"c":"neg","t":"perfect","q":"She has finished her homework.","a":["She has not finished her homework (yet|)."],"e":"@has","w":"v3"},
+{"c":"neg","t":"perfect","q":"They have left.","a":["They have not left (yet|)."],"e":"@v3","w":"v3"},
+{"c":"neg","t":"will","q":"I will call you tonight.","a":["I will not call you tonight."],"e":"@will"},
+{"c":"neg","t":"will","q":"She will come tomorrow.","a":["She will not come tomorrow."],"e":"@will"},
+{"c":"neg","t":"going","q":"We are going to cook tonight.","a":["We are not going to cook tonight."],"e":"@going","w":"going"},
+{"c":"neg","t":"going","q":"He is going to buy a new phone.","a":["He is not going to buy a new phone."],"e":"@going","w":"going"},
+{"c":"neg","t":"modal","q":"I want to go out tonight.","a":["I do not want to go out tonight."],"e":"@modal"},
+{"c":"neg","t":"modal","q":"She has to work today.","a":["She does not have to work today."],"e":"@modal","w":"base"},
+{"c":"neg","t":"past","q":"I took a shower this morning.","a":["I did not take a shower this morning."],"e":"@did","w":"base"},
+
+{"c":"ask","t":"past","q":"You ate breakfast this morning.","a":["Did you eat breakfast this morning?"],"e":"@did","w":"base"},
+{"c":"ask","t":"past","q":"She went home last night.","a":["Did she go home last night?"],"e":"@did","w":"base"},
+{"c":"ask","t":"past","q":"They watched the game yesterday.","a":["Did they watch the game yesterday?"],"e":"@did","w":"base"},
+{"c":"ask","t":"past","q":"He bought a new laptop last week.","a":["Did he buy a new laptop last week?"],"e":"@did","w":"base"},
+{"c":"ask","t":"past","q":"You were tired yesterday.","a":["Were you tired yesterday?"],"e":"@beq","w":"be"},
+{"c":"ask","t":"past","q":"She was at the office yesterday.","a":["Was she at the office yesterday?"],"e":"@beq"},
+{"c":"ask","t":"present","q":"You drink coffee every day.","a":["Do you drink coffee every day?"],"e":"@do","w":"base"},
+{"c":"ask","t":"present","q":"She works on Saturday.","a":["Does she work on Saturday?"],"e":"@does","w":"base"},
+{"c":"ask","t":"present","q":"He likes music.","a":["Does he like music?"],"e":"@does","w":"base"},
+{"c":"ask","t":"present","q":"They live near here.","a":["Do they live near here?"],"e":"@do","w":"base"},
+{"c":"ask","t":"present","q":"He is busy today.","a":["Is he busy today?"],"e":"@beq","w":"be"},
+{"c":"ask","t":"present","q":"They are hungry.","a":["Are they hungry?"],"e":"@beq","w":"be"},
+{"c":"ask","t":"cont","q":"You are cooking now.","a":["Are you cooking now?"],"e":"@beq"},
+{"c":"ask","t":"cont","q":"She is sleeping now.","a":["Is she sleeping now?"],"e":"@beq"},
+{"c":"ask","t":"perfect","q":"You have eaten lunch.","a":["Have you eaten lunch (yet|)?"],"e":"Untuk tanya, have/has pindah ke depan subjek. Kata kerjanya tetap Verb 3 (eaten).","w":"v3"},
+{"c":"ask","t":"perfect","q":"She has left the office.","a":["Has she left the office (yet|)?"],"e":"Untuk tanya, have/has pindah ke depan subjek. Kata kerjanya tetap Verb 3 (left).","w":"v3"},
+{"c":"ask","t":"perfect","q":"They have finished the game.","a":["Have they finished the game (yet|)?"],"e":"Untuk tanya, have/has pindah ke depan subjek. Kata kerjanya tetap Verb 3 (finished).","w":"v3"},
+{"c":"ask","t":"will","q":"You will come tomorrow.","a":["Will you come tomorrow?"],"e":"@will"},
+{"c":"ask","t":"will","q":"She will help us.","a":["Will she help us?"],"e":"@will"},
+{"c":"ask","t":"going","q":"You are going to study tonight.","a":["Are you going to study tonight?"],"e":"@going","w":"going"},
+{"c":"ask","t":"going","q":"He is going to buy a new bike.","a":["Is he going to buy a new bike?"],"e":"@going","w":"going"},
+{"c":"ask","t":"modal","q":"You want to eat now.","a":["Do you want to eat now?"],"e":"@modal"},
+{"c":"ask","t":"modal","q":"She needs to go now.","a":["Does she need to go now?"],"e":"@modal","w":"base"},
+{"c":"ask","t":"modal","q":"He has to work tomorrow.","a":["Does he have to work tomorrow?"],"e":"@modal","w":"base"},
+
+{"c":"fix","t":"past","q":"I was go to the mall yesterday.","a":["I went to the mall yesterday."],"e":"@be","w":"be"},
+{"c":"fix","t":"past","q":"We were eat dinner last night.","a":["We (ate|had) dinner last night."],"e":"@be","w":"be"},
+{"c":"fix","t":"cont","q":"She is eat now.","a":["She is eating now."],"e":"@be","w":"be"},
+{"c":"fix","t":"present","q":"I am like coffee.","a":["I like coffee."],"e":"@be","w":"be"},
+{"c":"fix","t":"past","q":"She was felt tired last night.","a":["She felt tired last night.","She was tired last night."],"e":"@be","w":"be"},
+{"c":"fix","t":"present","q":"They are live in Jakarta.","a":["They live in Jakarta.","They are living in Jakarta."],"e":"@be","w":"be"},
+{"c":"fix","t":"present","q":"Does he busy today?","a":["Is he busy today?"],"e":"@adj","w":"be"},
+{"c":"fix","t":"present","q":"Do you tired?","a":["Are you tired?"],"e":"@adj","w":"be"},
+{"c":"fix","t":"cont","q":"I going to work now.","a":["I am going to work now."],"e":"@cont","w":"be"},
+{"c":"fix","t":"perfect","q":"She is just got home.","a":["She has just (got|gotten) home.","She just got home."],"e":"Be verb (is) tidak boleh di depan got. Baru saja = has just + Verb 3 (got/gotten), atau dalam obrolan santai: She just got home.","w":"be"},
+{"c":"fix","t":"past","q":"I didn't went to school yesterday.","a":["I did not go to school yesterday."],"e":"@did","w":"base"},
+{"c":"fix","t":"past","q":"Did you bought a ticket?","a":["Did you buy a ticket?"],"e":"@did","w":"base"},
+{"c":"fix","t":"present","q":"She doesn't likes fish.","a":["She does not like fish."],"e":"@does","w":"base"},
+{"c":"fix","t":"present","q":"He don't eat meat.","a":["He does not eat meat."],"e":"@does","w":"base"},
+{"c":"fix","t":"perfect","q":"I haven't eat yet.","a":["I have not eaten yet."],"e":"@v3","w":"v3"},
+{"c":"fix","t":"perfect","q":"They haven't ate lunch yet.","a":["They have not (eaten|had) lunch yet."],"e":"@v3","w":"v3"},
+{"c":"fix","t":"perfect","q":"I haven't took a shower yet.","a":["I have not (taken|had) a shower yet."],"e":"@v3","w":"v3"},
+{"c":"fix","t":"perfect","q":"She hasn't call me yet.","a":["She has not called me yet."],"e":"@v3","w":"v3"},
+{"c":"fix","t":"perfect","q":"She have already left.","a":["She has already left."],"e":"@has","w":"v3"},
+{"c":"fix","t":"perfect","q":"I already eaten.","a":["I have already eaten.","I have eaten already.","I already ate."],"e":"Eaten (Verb 3) tidak bisa berdiri sendiri, harus ada have/has di depannya (I have already eaten).","w":"v3"},
+{"c":"fix","t":"past","q":"I buy a new phone yesterday.","a":["I bought a new phone yesterday."],"e":"@past","w":"past"},
+{"c":"fix","t":"past","q":"She has dinner with me last night.","a":["She (had|ate) dinner with me last night."],"e":"@past","w":"past"},
+{"c":"fix","t":"past","q":"He call me two hours ago.","a":["He called me two hours ago."],"e":"@past","w":"past"},
+{"c":"fix","t":"past","q":"I have seen him yesterday.","a":["I saw him yesterday."],"e":"Yesterday adalah penanda waktu lampau, jadi pakai past simple (saw). Present perfect (have seen) tidak dipakai bersama yesterday.","w":"past"},
+{"c":"fix","t":"going","q":"I am going to bought a bag tomorrow.","a":["I am going to buy a bag tomorrow."],"e":"@going","w":"going"},
+{"c":"fix","t":"going","q":"I going to sleep early tonight.","a":["I am going to sleep early tonight."],"e":"@going","w":"going"},
+{"c":"fix","t":"going","q":"She is going to cooking tonight.","a":["She is going to cook tonight."],"e":"@going","w":"going"},
+{"c":"fix","t":"cont","q":"I am going to home now.","a":["I am going home now."],"e":"@home","w":"home"},
+{"c":"fix","t":"past","q":"He went to home at ten last night.","a":["He went home at ten last night."],"e":"@home","w":"home"},
+{"c":"fix","t":"modal","q":"I want to go to home.","a":["I want to go home."],"e":"@home","w":"home"},
+{"c":"fix","t":"past","q":"I ate breakfast before went to work.","a":["I (ate|had) breakfast before I went to work.","I (ate|had) breakfast before going to work."],"e":"@clause","w":"clause"},
+{"c":"fix","t":"past","q":"After finished work, I went home.","a":["After I finished work, I went home.","After finishing work, I went home."],"e":"@clause","w":"clause"},
+{"c":"fix","t":"past","q":"We watched movie last night.","a":["We watched (a|the) movie last night.","We watched movies last night."],"e":"@a","w":"art"},
+{"c":"fix","t":"present","q":"I eat a rice every day.","a":["I eat rice every day."],"e":"@unc","w":"art"},
+{"c":"fix","t":"present","q":"I need a water.","a":["I need (some|) water."],"e":"@unc","w":"art"},
+{"c":"fix","t":"will","q":"I will no come tomorrow.","a":["I will not come tomorrow."],"e":"@will"},
+{"c":"fix","t":"will","q":"I will called you later.","a":["I will call you later."],"e":"@will"},
+{"c":"fix","t":"modal","q":"She want to eat pizza.","a":["She wants to eat pizza."],"e":"He/she/it memakai wants to, needs to, has to (She wants to). Setelah to tetap kata kerja dasar (eat)."},
+{"c":"fix","t":"modal","q":"I need to bought some food.","a":["I need to buy some food."],"e":"@modal"},
+{"c":"fix","t":"present","q":"My brother work every day.","a":["My brother works every day."],"e":"@s"},
+
+{"c":"trans","t":"cont","q":"Aku mau pulang sekarang.","a":["I am going home (now|right now).","I am (heading|coming|leaving for) home (now|right now).","I (want to|will) go home (now|right now)."],"e":"@home","w":"home"},
+{"c":"trans","t":"perfect","q":"Aku belum makan.","a":["I have not eaten (yet|).","I have not had (lunch|dinner|breakfast|a meal|anything to eat) yet."],"e":"Belum = haven't + Verb 3 (eaten) + yet. Setelah have/has jangan pakai Verb 1 (eat).","w":"v3"},
+{"c":"trans","t":"perfect","q":"Dia (perempuan) sudah pulang.","a":["She has (already|) gone home (already|).","She (already|) went home (already|).","She has (already|) (left|got home|gotten home|come home|returned home)."],"e":"Sudah = has already + Verb 3 (gone). Home dipakai tanpa to.","w":"home"},
+{"c":"trans","t":"past","q":"Kemarin aku pergi ke kantor.","a":["Yesterday I went to (the|my) office.","I went to (the|my) office yesterday.","I went to work yesterday.","Yesterday I went to work."],"e":"@past","w":"past"},
+{"c":"trans","t":"past","q":"Tadi malam kami menonton film.","a":["Last night we watched (a|the) (movie|film).","We watched (a|the) (movie|film) last night.","We (saw|watched) (a movie|a film|movies|films) last night.","Last night we (saw|watched) (a movie|a film|movies|films)."],"e":"Last night = lampau, jadi Verb 2 (watched). Movie tunggal butuh article (a movie).","w":"past"},
+{"c":"trans","t":"past","q":"Aku tidak tidur tadi malam.","a":["I did not sleep last night.","Last night I did not sleep."],"e":"@did","w":"base"},
+{"c":"trans","t":"past","q":"Apakah kamu meneleponku kemarin?","a":["Did you call me yesterday?","Did you (phone|ring) me yesterday?"],"e":"@did","w":"base"},
+{"c":"trans","t":"present","q":"Dia (laki-laki) tidak suka kopi.","a":["He does not like coffee."],"e":"@does","w":"base"},
+{"c":"trans","t":"present","q":"Apakah kamu sibuk hari ini?","a":["Are you busy today?"],"e":"@adj","w":"be"},
+{"c":"trans","t":"past","q":"Aku capek sekali kemarin.","a":["I was (so|very|really) (tired|exhausted) yesterday.","I was exhausted yesterday.","Yesterday I was (so|very|really) (tired|exhausted).","I felt (so|very|really) tired yesterday."],"e":"Tired adalah kata sifat, jadi pakai be verb lampau (was).","w":"be"},
+{"c":"trans","t":"cont","q":"Aku sedang memasak sekarang.","a":["I am cooking (now|right now|)."],"e":"@cont","w":"be"},
+{"c":"trans","t":"cont","q":"Kamu sedang apa?","a":["What are you doing (now|right now|)?"],"e":"@cont"},
+{"c":"trans","t":"going","q":"Besok aku akan membeli sepatu baru. (rencana)","a":["Tomorrow I am going to buy (some|) new shoes.","I am going to buy (some|) new shoes tomorrow.","I am going to buy a new pair of shoes tomorrow.","I will buy (some|) new shoes tomorrow.","Tomorrow I will buy (some|) new shoes.","I am buying (some|) new shoes tomorrow."],"e":"Rencana = am going to + kata kerja dasar (buy). Shoes jamak, jadi tanpa a.","w":"going"},
+{"c":"trans","t":"going","q":"Kami akan makan di luar nanti malam. (rencana)","a":["We are going to eat out tonight.","We are eating out tonight.","We will eat out tonight.","Tonight we are going to eat out.","We are going to (eat outside|have dinner out|go out for dinner) tonight."],"e":"@going","w":"going"},
+{"c":"trans","t":"will","q":"Nanti aku telepon kamu.","a":["I will call you (later|back later|soon).","I will (phone|ring) you later.","I will give you a call later."],"e":"Janji spontan = will + kata kerja dasar (call)."},
+{"c":"trans","t":"modal","q":"Aku harus bekerja besok.","a":["I (have to|must|have got to|need to) work tomorrow.","Tomorrow I (have to|must|need to) work."],"e":"Harus = have to + kata kerja dasar (work)."},
+{"c":"trans","t":"modal","q":"Aku ingin belajar bahasa Inggris.","a":["I want to (learn|study) English.","I would like to (learn|study) English."],"e":"Want to + kata kerja dasar (learn). Nama bahasa berhuruf kapital (English).","w":"spell"},
+{"c":"trans","t":"modal","q":"Dia (perempuan) harus mengerjakan PR.","a":["She (has to|must|needs to) do (her|the|) homework."],"e":"She memakai has to + kata kerja dasar (do). Homework satu kata dan tanpa a.","w":"art"},
+{"c":"trans","t":"past","q":"Aku sarapan sebelum pergi ke kantor. (lampau)","a":["I (ate|had) breakfast before I went to (the office|my office|work).","I (ate|had) breakfast before going to (the office|my office|work).","Before I went to (the office|my office|work) I (ate|had) breakfast."],"e":"@clause","w":"clause"},
+{"c":"trans","t":"past","q":"Setelah aku makan malam, aku mencuci piring. (lampau)","a":["After I (ate|had) dinner I (washed|did) the dishes.","After dinner I (washed|did) the dishes.","I (washed|did) the dishes after (I ate|I had|) dinner.","After I (ate|had) dinner I washed (the plates|dishes|plates|the plate)."],"e":"@clause","w":"clause"},
+{"c":"trans","t":"perfect","q":"Aku belum mandi.","a":["I have not (taken|had) a (shower|bath) (yet|).","I have not showered (yet|)."],"e":"Belum = haven't + Verb 3 (taken). Shower butuh article (a shower).","w":"v3"},
+{"c":"trans","t":"perfect","q":"Dia (laki-laki) baru saja pergi.","a":["He has just (left|gone).","He just left.","He just went out.","He has just gone out."],"e":"Baru saja = has just + Verb 3 (left). Jangan pakai is just left.","w":"be"},
+{"c":"trans","t":"perfect","q":"Apakah kamu sudah makan?","a":["Have you eaten (yet|already|)?","Did you eat (already|yet|)?","Have you already eaten?","Have you had (lunch|dinner|breakfast) (yet|)?"],"e":"@v3","w":"v3"},
+{"c":"trans","t":"perfect","q":"Aku sudah mengerjakan PR-ku.","a":["I have (already|) (done|finished) my homework (already|).","I (already|) (did|finished) my homework (already|)."],"e":"Sudah = have already + Verb 3 (done). Homework ditulis satu kata.","w":"v3"},
+{"c":"trans","t":"past","q":"Kamu pergi ke mana kemarin?","a":["Where did you go yesterday?"],"e":"Kata tanya + did + subjek + kata kerja dasar (go). Jangan pakai where you went untuk bertanya langsung.","w":"base"},
+{"c":"trans","t":"past","q":"Aku membeli makanan dua jam yang lalu.","a":["I bought (some|) food two hours ago.","Two hours ago I bought (some|) food."],"e":"Ago = lampau, jadi Verb 2 (bought). Food tak terhitung, jadi tanpa a.","w":"art"},
+{"c":"trans","t":"present","q":"Aku minum air setiap pagi.","a":["I drink (some|) water every morning.","Every morning I drink (some|) water."],"e":"Every morning = kebiasaan, jadi Verb 1 (drink). Water tak terhitung, jadi tanpa a.","w":"art"},
+{"c":"trans","t":"present","q":"Dia (perempuan) bekerja setiap hari.","a":["She works (every day|everyday|daily).","Every day she works."],"e":"@s"},
+{"c":"trans","t":"past","q":"Aku naik bus tadi pagi.","a":["I (took|rode|caught) (a|the) bus this morning.","This morning I (took|rode|caught) (a|the) bus.","I went by bus this morning."],"e":"Naik bus = take the bus / take a bus, bukan use a bus. Karena sudah lewat, Verb 2 (took).","w":"past"},
+{"c":"trans","t":"past","q":"Mereka tidak datang ke pesta tadi malam.","a":["They did not (come|go) to the party last night.","Last night they did not (come|go) to the party."],"e":"@did","w":"base"},
+{"c":"trans","t":"past","q":"Dia (laki-laki) di rumah tadi malam.","a":["He was (at|) home last night.","Last night he was (at|) home.","He was at his house last night."],"e":"At home adalah tempat, jadi pakai be verb lampau (was).","w":"be"},
+{"c":"trans","t":"past","q":"Aku bangun jam tujuh tadi pagi.","a":["I woke up at (seven|seven o'clock|7 am) this morning.","I got up at (seven|seven o'clock|7 am) this morning.","This morning I (woke up|got up) at (seven|seven o'clock|7 am)."],"e":"Tadi pagi sudah lewat, jadi Verb 2 (woke up). Untuk jam pakai at (at seven).","w":"past"},
+{"c":"trans","t":"modal","q":"Kamu mau makan apa?","a":["What do you want to eat?","What would you like to eat?","What do you want for (lunch|dinner|breakfast)?"],"e":"@modal"},
+{"c":"trans","t":"modal","q":"Aku tidak mau pergi hari ini.","a":["I do not want to (go|go out|leave) today."],"e":"@modal"},
+{"c":"trans","t":"present","q":"Aku lapar.","a":["I am (so|) hungry."],"e":"Hungry adalah kata sifat, jadi butuh be verb (am).","w":"be"},
+{"c":"trans","t":"past","q":"Ibuku memasak nasi goreng kemarin.","a":["My (mother|mom|mum) (cooked|made) fried rice yesterday.","Yesterday my (mother|mom|mum) (cooked|made) fried rice."],"e":"Yesterday = lampau, jadi Verb 2 (cooked). Rice tak terhitung, jadi tanpa a.","w":"art"},
+{"c":"trans","t":"past","q":"Aku bertemu teman lama minggu lalu.","a":["I (met|saw|met up with|ran into|met with) an old friend last week.","Last week I (met|saw|met up with|ran into|met with) an old friend."],"e":"Last week = lampau, jadi Verb 2 (met). Old berbunyi vokal, jadi an old friend.","w":"art"},
+{"c":"trans","t":"will","q":"Besok mungkin hujan. (pakai will)","a":["It will (probably|maybe) rain tomorrow.","Maybe it will rain tomorrow.","Tomorrow it will probably rain.","It will rain tomorrow maybe."],"e":"Dugaan = will + kata kerja dasar (rain). Untuk cuaca, subjeknya it."},
+
+{"c":"art","t":"","q":"We watched ___ movie last night.","o":["a","an","tanpa"],"a":["a"],"e":"@a","w":"art"},
+{"c":"art","t":"","q":"I eat ___ rice every day.","o":["a","an","tanpa"],"a":["tanpa"],"e":"@unc","w":"art"},
+{"c":"art","t":"","q":"She wants ___ apple.","o":["a","an","tanpa"],"a":["an"],"e":"@a","w":"art"},
+{"c":"art","t":"","q":"I drink ___ coffee every morning.","o":["a","an","tanpa"],"a":["tanpa"],"e":"Coffee sebagai minuman sehari-hari tak terhitung, jadi tanpa a. A coffee hanya dipakai saat memesan satu gelas (Can I get a coffee?).","w":"art"},
+{"c":"art","t":"","q":"Drink ___ water before you run.","o":["a","an","tanpa"],"a":["tanpa"],"e":"@unc","w":"art"},
+{"c":"art","t":"","q":"We bought ___ food yesterday.","o":["a","an","tanpa"],"a":["tanpa"],"e":"@unc","w":"art"},
+{"c":"art","t":"","q":"I have ___ homework tonight.","o":["a","an","tanpa"],"a":["tanpa"],"e":"@unc","w":"art"},
+{"c":"art","t":"","q":"I need to take ___ shower.","o":["a","an","tanpa"],"a":["a"],"e":"Mandi = take a shower. Article a selalu ikut di ungkapan ini (take a shower, take a break).","w":"art"},
+{"c":"art","t":"","q":"Take ___ umbrella. It's raining.","o":["a","an","tanpa"],"a":["an"],"e":"@a","w":"art"},
+{"c":"art","t":"","q":"I waited for ___ hour.","o":["a","an","tanpa"],"a":["an"],"e":"Huruf h di hour tidak dibunyikan (our), jadi bunyinya vokal: an hour. Yang dilihat bunyi, bukan huruf.","w":"art"},
+{"c":"art","t":"","q":"He is ___ university student.","o":["a","an","tanpa"],"a":["a"],"e":"University dibaca yu-, bunyi konsonan, jadi a university. Yang dilihat bunyi, bukan huruf.","w":"art"},
+{"c":"art","t":"","q":"She is ___ engineer.","o":["a","an","tanpa"],"a":["an"],"e":"Pekerjaan tunggal butuh article a/an. Engineer berawalan bunyi vokal, jadi an engineer.","w":"art"},
+{"c":"art","t":"","q":"My brother is ___ teacher.","o":["a","an","tanpa"],"a":["a"],"e":"Pekerjaan tunggal butuh article a/an. Teacher berawalan bunyi konsonan, jadi a teacher.","w":"art"},
+{"c":"art","t":"","q":"I bought ___ new shoes last week.","o":["a","an","tanpa"],"a":["tanpa"],"e":"@plural","w":"art"},
+{"c":"art","t":"","q":"I had ___ sandwich for lunch.","o":["a","an","tanpa"],"a":["a"],"e":"@a","w":"art"},
+{"c":"art","t":"","q":"I had ___ egg this morning.","o":["a","an","tanpa"],"a":["an"],"e":"@a","w":"art"},
+{"c":"art","t":"","q":"He listens to ___ music every night.","o":["a","an","tanpa"],"a":["tanpa"],"e":"Music tak terhitung, jadi tanpa article a/an. Untuk satu lagu, katakan a song.","w":"art"},
+{"c":"art","t":"","q":"Do you have ___ money?","o":["a","an","tanpa"],"a":["tanpa"],"e":"Money tak terhitung, jadi tanpa article a/an. Bisa juga any money.","w":"art"},
+{"c":"art","t":"","q":"I have ___ idea!","o":["a","an","tanpa"],"a":["an"],"e":"@a","w":"art"},
+{"c":"art","t":"","q":"Let's have ___ breakfast.","o":["a","an","tanpa"],"a":["tanpa"],"e":"Nama waktu makan (breakfast, lunch, dinner) tidak memakai article a/an.","w":"art"},
+{"c":"art","t":"","q":"She has ___ cat and two dogs.","o":["a","an","tanpa"],"a":["a"],"e":"@a","w":"art"},
+{"c":"art","t":"","q":"I want to buy ___ old motorbike.","o":["a","an","tanpa"],"a":["an"],"e":"Lihat kata tepat setelah article. Old berbunyi vokal, jadi an old motorbike.","w":"art"},
+{"c":"art","t":"","q":"He gave me ___ good advice.","o":["a","an","tanpa"],"a":["tanpa"],"e":"Advice (nasihat) tak terhitung, jadi tanpa article a/an.","w":"art"},
+{"c":"art","t":"","q":"I put ___ sugar in my tea.","o":["a","an","tanpa"],"a":["tanpa"],"e":"Sugar tak terhitung, jadi tanpa article a/an.","w":"art"},
+
+{"c":"spell","t":"","q":"i want to learn english.","a":["I want to learn English."],"e":"@cap","w":"spell"},
+{"c":"spell","t":"","q":"I ordered gojek yesterday.","a":["I ordered Gojek yesterday."],"e":"@cap","w":"spell"},
+{"c":"spell","t":"","q":"She lives in jakarta.","a":["She lives in Jakarta."],"e":"@cap","w":"spell"},
+{"c":"spell","t":"","q":"We are going to meet on monday.","a":["We are going to meet on Monday."],"e":"@cap","w":"spell"},
+{"c":"spell","t":"","q":"My friend budi is here.","a":["My friend Budi is here."],"e":"@cap","w":"spell"},
+{"c":"spell","t":"","q":"My birthday is in july.","a":["My birthday is in July."],"e":"@cap","w":"spell"},
+{"c":"spell","t":"","q":"Yesterday i was tired.","a":["Yesterday I was tired."],"e":"@cap","w":"spell"},
+{"c":"spell","t":"","q":"Tulis nama tense untuk kejadian yang sedang berlangsung: present c______","a":["present continuous","continuous","Present continuous","Present Continuous"],"e":"Ejaannya con-tin-u-ous (continuous). Huruf u sering ketinggalan (continous).","w":"spell"},
+{"c":"spell","t":"","q":"Pilih ejaan yang benar.","o":["continous","continuous","continius"],"a":["continuous"],"e":"Ejaannya con-tin-u-ous. Ada huruf u sebelum -ous (continuous).","w":"spell"},
+{"c":"spell","t":"","q":"Pilih ejaan yang benar untuk PR.","o":["home work","homework","homeworks"],"a":["homework"],"e":"Homework ditulis satu kata dan tak terhitung, jadi tidak pernah homeworks.","w":"spell"},
+{"c":"spell","t":"","q":"Pilih ejaan yang benar untuk besok.","o":["tomorow","tommorow","tomorrow"],"a":["tomorrow"],"e":"Tomorrow: satu m, dua r.","w":"spell"},
+{"c":"spell","t":"","q":"Pilih ejaan yang benar untuk percaya.","o":["beleive","believe","belive"],"a":["believe"],"e":"Believe: huruf i sebelum e.","w":"spell"},
+{"c":"spell","t":"","q":"Pilih ejaan yang benar untuk karena.","o":["because","becouse","becuase"],"a":["because"],"e":"Because: be + cause.","w":"spell"},
+{"c":"spell","t":"","q":"Pilih ejaan yang benar: Verb 2 dari study.","o":["studyed","studied","studed"],"a":["studied"],"e":"Kata kerja berakhiran konsonan + y: y berubah menjadi -ied (study, studied; try, tried).","w":"spell"},
+{"c":"spell","t":"","q":"Pilih ejaan yang benar: Verb 2 dari stop.","o":["stoped","stopped","stopted"],"a":["stopped"],"e":"Kata pendek dengan pola konsonan-vokal-konsonan: huruf terakhir digandakan (stop, stopped; plan, planned).","w":"spell"},
+{"c":"spell","t":"","q":"Pilih ejaan yang benar: write + -ing.","o":["writting","writeing","writing"],"a":["writing"],"e":"Kata berakhiran -e: buang e lalu tambah -ing (write, writing; make, making).","w":"spell"}
+];
+</script>
+<style>
+:root{--bg:#E9EEF6;--sf:#FFFFFF;--sf2:#F3F6FB;--ink:#16213A;--mut:#50607A;--ln:#C6D0E0;--v1:#1F55C4;--v2:#A62B67;--v3:#855600;--ok:#146B45;--bad:#B3321F;--okb:#DDF1E6;--badb:#FBE4DF;--pri:#16213A;--prt:#FFFFFF;
+--en:Georgia,"Noto Serif","Times New Roman",serif;--id:"Segoe UI",Roboto,"Noto Sans",system-ui,-apple-system,sans-serif;color-scheme:light}
+:root[data-theme=dark]{--bg:#111B2E;--sf:#1B2942;--sf2:#22324E;--ink:#EAF0FA;--mut:#A9B6CC;--ln:#3A4C6B;--v1:#8DB4FF;--v2:#F59BC6;--v3:#F0C063;--ok:#76D6A7;--bad:#FF9F8C;--okb:#17392F;--badb:#472A2C;--pri:#EAF0FA;--prt:#16213A;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--id);-webkit-tap-highlight-color:transparent;overflow-wrap:break-word}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+h1,h2,h3,p{margin:0}
+h1{font-size:26px;line-height:1.2;font-weight:700}
+h2{font-size:18px;line-height:1.3;margin:28px 0 10px}
+.en{font-family:var(--en)}
+.mut{color:var(--mut)}.sm{font-size:14px}
+.f1{color:var(--v1);font-weight:700}.f2{color:var(--v2);font-weight:700}.f3{color:var(--v3);font-weight:700}
+.x{color:var(--bad);text-decoration:line-through}.c{color:var(--ok);font-weight:600}
+:focus-visible{outline:3px solid var(--v1);outline-offset:2px}
+main{max-width:760px;margin:0 auto;padding:20px 16px calc(96px + env(safe-area-inset-bottom))}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--sf);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;min-width:0;min-height:60px;border:0;background:none;color:var(--mut);font-size:13px;padding:6px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current]{color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--v1)}
+.brand{display:none}
+.ses nav{display:none}.ses main{padding-bottom:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 20px;border-radius:12px;border:1.5px solid var(--ln);background:var(--sf);font-weight:600;text-align:center}
+.btn.p{background:var(--pri);color:var(--prt);border-color:var(--pri)}
+.btn.w{width:100%}.btn:active{transform:translateY(1px)}.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>.btn{flex:1 1 130px}
+.warn{background:var(--badb);border-left:4px solid var(--bad);padding:12px 14px;margin-bottom:16px;font-size:15px}
+/* misi */
+.hero{background:var(--sf);border-radius:20px;padding:22px 18px 18px;margin-top:16px}
+.hero h1{margin-bottom:6px}
+.steps{display:flex;gap:4px;margin:18px 0}
+.steps i{flex:1;height:12px;border-radius:3px;background:var(--ln)}
+.steps i.v{border-bottom:4px solid var(--v1)}.steps i.q{border-bottom:4px solid var(--v2)}.steps i.t{border-bottom:4px solid var(--v3)}
+.steps i.v.d{background:var(--v1)}.steps i.q.d{background:var(--v2)}.steps i.t.d{background:var(--v3)}
+.key{display:flex;gap:4px 16px;flex-wrap:wrap;font-size:14px;margin-bottom:16px}
+.week{display:flex;gap:6px}.week div{flex:1;text-align:center;font-size:13px;color:var(--mut)}
+.week b{display:grid;place-items:center;height:40px;border-radius:10px;border:1.5px solid var(--ln);margin-top:4px;color:var(--ink);font-weight:600}
+.week b.on{background:var(--ok);border-color:var(--ok);color:var(--sf)}.week b.now{border-color:var(--ink)}
+.rule{padding:2px 0 2px 14px;border-left:4px solid var(--v2);font-size:18px;line-height:1.55}
+/* daftar */
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--ln)}
+.list>li{border-bottom:1px solid var(--ln)}
+.li{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 2px;border:0;background:none;text-align:left}
+.li>span:first-child{flex:1;min-width:0}.li b{display:block;font-weight:600}
+.li>span:last-child:not(:first-child){flex:none;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:4px;background:var(--ln);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--v1)}
+/* kartu */
+.sbar{display:flex;align-items:center;gap:12px;margin:-8px 0 16px}
+.sbar .bar{flex:1;margin:0}
+.ic{flex:none;width:48px;height:48px;border-radius:12px;border:0;background:none;display:grid;place-items:center;color:inherit}
+.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card{background:var(--sf);border-radius:20px;padding:18px;min-height:340px;display:flex;flex-direction:column;cursor:pointer}
+.card.front{align-items:center;justify-content:center;text-align:center;gap:10px}
+.card .big{font:700 44px/1.15 var(--en)}
+.card.flip{animation:fl .18s ease-out}@keyframes fl{from{transform:scaleX(.2)}}
+.vf{display:grid;grid-template-columns:1fr 48px;column-gap:8px;padding:12px 0 12px 14px;border-left:5px solid;align-items:center}
+.vf+.vf{margin-top:12px}.vf .w{font:700 30px/1.2 var(--en)}.vf .s{font:18px/1.45 var(--en);color:var(--ink);grid-column:1}
+.vf .l{font-size:14px;color:var(--mut)}
+.vf.a{border-color:var(--v1)}.vf.b{border-color:var(--v2)}.vf.d{border-color:var(--v3)}
+.vf.a .w{font-size:22px}
+.rate{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.rate button{min-height:64px;border-radius:12px;border:2px solid;background:var(--sf);font-weight:700;padding:6px 2px;line-height:1.25}
+.rate small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.rate .g{border-color:var(--ok);color:var(--ok)}.rate .m{border-color:var(--v3);color:var(--v3)}.rate .r{border-color:var(--bad);color:var(--bad)}
+/* soal */
+.ask{font-size:15px;color:var(--mut);margin-bottom:8px}
+.q{font:24px/1.45 var(--en);margin-bottom:20px}
+.opts{display:grid;gap:10px}
+.opt{min-height:56px;border-radius:12px;border:1.5px solid var(--ln);background:var(--sf);padding:10px 14px;text-align:left;font-size:18px;display:flex;gap:12px;align-items:center}
+.opt.en{font-size:20px}
+.opt kbd{display:none}
+.opt.good{border-color:var(--ok);background:var(--okb)}.opt.no{border-color:var(--bad);background:var(--badb)}
+.inp{width:100%;min-height:56px;padding:12px 14px;border-radius:12px;border:2px solid var(--ln);background:var(--sf);font:20px/1.4 var(--en);resize:none;margin-bottom:12px;display:block}
+.inp:focus{outline:0;border-color:var(--v1)}
+.fb{border-radius:16px;padding:16px;margin:16px 0}
+.fb.good{background:var(--okb)}.fb.no{background:var(--badb)}
+.fb h3{font-size:18px;margin-bottom:8px}.fb.good h3{color:var(--ok)}.fb.no h3{color:var(--bad)}
+.fb p+p{margin-top:10px}.ansr{display:flex;align-items:center;gap:4px}.ansr>span{flex:1;min-width:0;font:20px/1.4 var(--en)}
+.fb .tag{font-size:14px;font-weight:600}
+mark{background:none;color:inherit;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+/* tense */
+.tl{border-top:1px solid var(--ln)}.tl details{border-bottom:1px solid var(--ln)}
+.tl summary{list-style:none;cursor:pointer;min-height:60px;padding:4px 0 5px;display:grid;grid-template-columns:1fr 24px;align-items:center;gap:0 8px}
+.tl summary::-webkit-details-marker{display:none}
+.tl summary b{font-size:16px}.tl summary>*{grid-column:1}.tl summary b{line-height:1.3}.tl .mk{font-size:14px;color:var(--mut);line-height:1.35}.tl .pt{font-size:15px;line-height:1.35}
+.tl summary::after{content:"";width:9px;height:9px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);justify-self:center;grid-column:2;grid-row:1/4}
+.tl details[open] summary::after{transform:rotate(225deg)}
+.ex{display:grid;grid-template-columns:62px 1fr 48px;align-items:center;gap:0 8px}.ex .en{font-size:18px}
+.dt{padding:0 0 16px}
+/* form, tabel */
+label{display:block;margin-bottom:12px;font-size:15px;font-weight:600}
+label input,label select,label textarea{display:block;width:100%;min-height:50px;margin-top:4px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--ln);background:var(--sf);font-size:16px;font-weight:400}
+.vb{display:grid;grid-template-columns:1fr 48px;align-items:center;padding:8px 0}
+.vb .en{font-size:18px;line-height:1.35}
+.seg{display:flex;border:1.5px solid var(--ln);border-radius:12px;overflow:hidden;margin:14px 0;background:var(--sf)}
+.seg button{flex:1;min-width:0;min-height:48px;border:0;background:none;padding:4px 2px;font-size:15px}.seg button[aria-pressed=true]{background:var(--pri);color:var(--prt);font-weight:600}
+.bdg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.bdg div{border:1.5px dashed var(--ln);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--mut)}
+.bdg div.on{border-style:solid;border-color:var(--v3);color:var(--ink)}.bdg b{display:block;font-size:15px}
+.nums{display:flex;gap:24px;flex-wrap:wrap;margin-top:14px}.nums b{font-size:20px;display:block;line-height:1.2;font-variant-numeric:tabular-nums}
+#toast{position:fixed;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top));margin:auto;max-width:440px;background:var(--pri);color:var(--prt);padding:14px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:9;text-align:center}
+#toast.on{opacity:1}
+.kb{display:none}
+.big2{font-size:40px;font-weight:700;line-height:1.1}
+@media(min-width:900px){
+ body{padding-left:216px}
+ nav{top:0;right:auto;width:216px;flex-direction:column;border-top:0;border-right:1px solid var(--ln);padding:24px 12px;gap:4px}
+ .brand{display:block;font:700 21px/1.2 var(--en);padding:0 12px 20px}
+ nav button{flex:none;min-height:50px;flex-direction:row;justify-content:flex-start;padding:0 12px;gap:12px;font-size:16px;border-radius:10px}
+ nav button[aria-current]{background:var(--sf2);box-shadow:inset 4px 0 0 var(--v1)}
+ .ses{padding-left:0}
+ main{max-width:920px;padding:36px 40px 60px}.ses main{max-width:720px}
+ h1{font-size:32px}.hero{padding:30px 32px 28px}.hero .btn{width:auto;min-width:240px}
+ .card{min-height:400px;padding:28px}.card .big{font-size:64px}
+ .opt kbd,.kb{display:inline-block}.opt kbd{border:1px solid var(--ln);border-radius:6px;padding:0 8px;font:14px var(--id);color:var(--mut)}
+ .kb{font-size:14px;color:var(--mut);margin-top:14px}
+ .tl summary{grid-template-columns:210px 1fr 270px 24px;min-height:58px;gap:0 16px}.tl summary>*,.tl summary::after{grid-column:auto;grid-row:1}
+ .bdg{grid-template-columns:repeat(3,1fr)}
+ .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav aria-label="Menu utama"><span class="brand">English Harian</span><button data-act="tab" data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Hari ini</button><button data-act="tab" data-v="cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="13" height="13" rx="2"/><path d="M8 4h10a2 2 0 012 2v10"/></svg>Kartu</button><button data-act="tab" data-v="prac"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg>Latihan</button><button data-act="tab" data-v="tense"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>Tense</button><button data-act="tab" data-v="me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Saya</button></nav>
+<main></main>
+<div id="toast" role="status"></div>
+<script>
+(function(){
+'use strict';
+/* ---------- util ---------- */
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var fmt=function(s){return esc(s).replace(/\{([123]):(.*?)\}/g,'<span class="f$1">$2</span>')};
+var plain=function(s){return String(s).replace(/\{[123]:(.*?)\}/g,'$1')};
+function dkey(add){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+(add||0));return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function pct(o){return o&&o.n?Math.round(100*o.ok/o.n)+'%':'-'}
+var IC={x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ spk:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 010 7M19 6a9 9 0 010 12"/></svg>',
+ del:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'};
+function spk(t){return '<button class="ic" data-act="say" data-v="'+esc(plain(t))+'" aria-label="Dengarkan: '+esc(plain(t))+'">'+IC.spk+'</button>'}
+
+/* ---------- penyimpanan ---------- */
+var KEY='english-harian-v1',storeOK=true,st;
+function fresh(){return {app:'english-harian',v:1,theme:'',cards:{},stats:{},seen:{},wrong:{},alt:{},hist:{},xp:0,badges:{},cleared:0,mission:null,custom:{verbs:[],qs:[]}}}
+function obj(o){return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}
+function num(x){x=+x;return isFinite(x)&&x>0?Math.floor(x):0}
+function clean(o){
+ var f=fresh();o=obj(o);
+ ['cards','stats','seen','wrong','alt','hist','badges'].forEach(function(k){
+  var src=obj(o[k]);Object.keys(src).forEach(function(id){var v=src[id];
+   if(k==='badges'){f[k][id]=1;return}
+   if(k==='alt'){if(Array.isArray(v))f.alt[id]=v.map(String).slice(0,20);return}
+   var c={},s=obj(v);Object.keys(s).forEach(function(p){c[p]=(p==='d'||p==='t')?String(s[p]):num(s[p])});f[k][id]=c})});
+ f.xp=num(o.xp);f.cleared=num(o.cleared);f.theme=o.theme==='dark'||o.theme==='light'?o.theme:'';
+ var cu=obj(o.custom);
+ (Array.isArray(cu.verbs)?cu.verbs:[]).forEach(function(v){if(Array.isArray(v)&&v[0]&&v[1]&&v[2])f.custom.verbs.push([0,1,2,3,4,5].map(function(i){return String(v[i]||'')}))});
+ (Array.isArray(cu.qs)?cu.qs:[]).forEach(function(q){q=obj(q);if(q.q&&Array.isArray(q.a)&&q.a.length)f.custom.qs.push({c:'own',t:'',q:String(q.q),a:q.a.map(String),e:String(q.e||'')})});
+ var m=obj(o.mission);
+ if(m.d&&Array.isArray(m.items))f.mission={title:'Misi harian',d:String(m.d),items:m.items.map(function(x){x=obj(x);return {k:x.k==='v'?'v':'q',id:String(x.id),re:x.re?1:0}}),i:num(m.i),ok:num(m.ok),n:num(m.n),bad:(Array.isArray(m.bad)?m.bad:[]).map(String),done:!!m.done,base:num(m.base)||11,mission:true};
+ return f}
+function load(){try{var t=localStorage.getItem(KEY);st=clean(t?JSON.parse(t):null)}catch(e){st=fresh();storeOK=false}
+ try{localStorage.setItem(KEY+'-t','1');localStorage.removeItem(KEY+'-t')}catch(e){storeOK=false}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){storeOK=false}}
+
+/* ---------- konten ---------- */
+var CAT={fill:'Isi Verb 2 dan Verb 3',helper:'Pilih helper',neg:'Ubah ke negatif',ask:'Ubah ke tanya',fix:'Cari kesalahan',trans:'Terjemahan ke Inggris',art:'a / an / tanpa artikel',marker:'Tebak tense dari penanda waktu',spell:'Kapital dan ejaan',own:'Soal buatan saya'};
+var CATSUB={fill:'I haven\'t (eat) ___ yet',helper:'am/is/are, do/does/did, have/has',neg:'I ate. → I didn\'t eat.',ask:'You ate. → Did you eat?',fix:'I was go → I went',trans:'Aku belum makan → ...',art:'food, rice, water, coffee',marker:'yesterday, yet, now',spell:'english → English',own:'Soal yang Anda tambahkan sendiri'};
+var INST={fill:'Isi bagian kosong dengan bentuk kata kerja yang tepat.',helper:'Pilih helper yang tepat.',neg:'Ubah menjadi kalimat negatif.',ask:'Ubah menjadi kalimat tanya.',fix:'Kalimat ini salah. Perbaiki.',trans:'Terjemahkan ke bahasa Inggris sehari-hari.',art:'Pilih article (a/an) atau tanpa artikel.',marker:'Penanda waktu ini biasanya dipakai dengan tense apa?',spell:'Perbaiki huruf kapital atau ejaannya.',own:'Jawab soal ini.'};
+var TN={present:'Present simple',cont:'Present continuous',past:'Past simple',perfect:'Present perfect',will:'Future: will',going:'Future: going to',future:'Future (will / going to)',modal:'want to / need to / have to'};
+var V=[],VM={},Q=[],QM={};
+var PASTMK=/\b(yesterday|last (?:night|week|weekend|month|year|Saturday|Sunday)|(?:\w+ )?\w+ ago|this morning)\b/i;
+function addQ(q){q.id=q.id||q.c+'-'+hash(q.q+(q.o?q.o.join():''));if(QM[q.id])return;if(q.c==='fill'&&!q.full)q.full=q.q.replace(/\([^)]*\) ___/,q.a[0]);Q.push(q);QM[q.id]=q}
+function forms(f){return f.split('/').map(function(s){return s.trim()}).filter(Boolean)}
+function reEsc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+function cloze(v,n){ /* membuat soal isian dari contoh kalimat kartu */
+ var s=v['x'+n],fs=forms(v['v'+n]);if(!s)return;
+ for(var i=0;i<fs.length;i++){var m=new RegExp('\\b'+reEsc(fs[i])+'\\b','i').exec(s);
+  if(m){var past=n===2,mk=past&&PASTMK.exec(s);if(past&&!mk)return;if(!past&&!/\b(have|has|haven't|hasn't)\b/i.test(s))return;
+   addQ({c:'fill',gen:1,verb:v.id,t:past?'past':'perfect',w:past?'past':'v3',q:s.slice(0,m.index)+'('+v.v1+') ___'+s.slice(m.index+m[0].length),a:v.v1==='be'?[m[0]]:fs,full:s,
+    e:past?'"'+mk[0]+'" adalah penanda waktu lampau, jadi pakai Verb 2: '+v.v1+', '+v.v2+', '+v.v3+'.':'Setelah have/has/haven\'t/hasn\'t selalu Verb 3: '+v.v1+', '+v.v2+', '+v.v3+'.'});return}}}
+function build(){
+ V=[];VM={};Q=[];QM={};
+ var add=function(a,g){a.forEach(function(r){var v={id:r[0].toLowerCase(),v1:r[0],v2:r[1],v3:r[2],m:r[3],x2:r[4],x3:r[5],g:g};if(VM[v.id])return;V.push(v);VM[v.id]=v})};
+ add(st.custom.verbs,'own');add(VERBS_IRREGULAR,'irr');add(VERBS_REGULAR,'reg');
+ QUESTIONS.forEach(function(q){addQ(Object.assign({},q))});
+ var ks=['present','cont','past','perfect','future'];
+ MARKERS.forEach(function(m){addQ({c:'marker',t:m[1],q:m[0],o:ks.map(function(k){return TN[k]}),a:[TN[m[1]]],full:m[2],e:m[3]+(m[1]==='past'?' Pakai Verb 2.':m[1]==='perfect'?' Pakai have/has + Verb 3 (eaten).':''),w:m[1]==='past'?'past':undefined})});
+ V.forEach(function(v){cloze(v,2);cloze(v,3)});
+ st.custom.qs.forEach(function(q){addQ(Object.assign({},q))});
+}
+/* ---------- pemeriksa jawaban ---------- */
+function expand(s){var m=/\(([^()]*\|[^()]*)\)/.exec(s);if(!m)return [s.replace(/\s+/g,' ').replace(/ ([.?!])/g,'$1').trim()];
+ var out=[];m[1].split('|').forEach(function(o){out=out.concat(expand(s.slice(0,m.index)+o+s.slice(m.index+m[0].length)))});return out}
+function base(s){return String(s).replace(/[\u2018\u2019\u00b4`]/g,"'").replace(/[.,!?;:"\u201c\u201d]/g,' ').replace(/\s+/g,' ').trim()}
+var NUM={'1':'one','2':'two','3':'three','5':'five','6':'six','7':'seven','8':'eight','9':'nine','10':'ten'};
+function norm(s){ /* -> daftar bentuk baku tanpa kontraksi */
+ s=base(s).toLowerCase();
+ s=s.replace(/\bdont\b/g,"don't").replace(/\bdoesnt\b/g,"doesn't").replace(/\bdidnt\b/g,"didn't").replace(/\bhavent\b/g,"haven't").replace(/\bhasnt\b/g,"hasn't").replace(/\bisnt\b/g,"isn't").replace(/\barent\b/g,"aren't").replace(/\bwasnt\b/g,"wasn't").replace(/\bwerent\b/g,"weren't").replace(/\bim\b/g,"i'm");
+ s=s.replace(/\bwon't\b/g,'will not').replace(/\bcan't\b|\bcannot\b/g,'can not').replace(/(\w)n't\b/g,'$1 not').replace(/\bi'm\b/g,'i am').replace(/'re\b/g,' are').replace(/'ve\b/g,' have').replace(/'ll\b/g,' will').replace(/\blet's\b/g,'let us')
+  .replace(/\bgonna\b/g,'going to').replace(/\bwanna\b/g,'want to').replace(/\ba lot of\b/g,'a lot of');
+ s=s.replace(/\b(\d+)\b/g,function(m){return NUM[m]||m}).replace(/\b(\w+) (?:am|a m)\b/g,function(m,a){return /^(five|six|seven|eight|nine)$/.test(a)?a+' am':m});
+ s=s.replace(/^(?:he|she) \/ /,'').replace(/\s+/g,' ').trim();
+ var r=[s];
+ if(/\b(he|she|it|that|what|where|who)'s\b/.test(s))r=[s.replace(/\b(he|she|it|that|what|where|who)'s\b/g,'$1 is'),s.replace(/\b(he|she|it|that|what|where|who)'s\b/g,'$1 has')];
+ return r}
+function answers(q){var a=[];(q.a.concat(st.alt[q.id]||[])).forEach(function(x){a=a.concat(expand(x))});return a.filter(function(x){return !/already.*already/.test(x)})}
+function sentence(q){return q.full||(q.c==='spell'&&q.o?q.a[0]:q.o?fillIn(q):contr(answers(q)[0]))}
+function check(q,ans){
+ var A=answers(q);
+ if(q.o)return {ok:ans===q.a[0]};
+ if(q.c==='spell'){var b=base(ans);var h=A.filter(function(x){return base(x)===b})[0];return {ok:!!h,hit:h}}
+ var n=norm(ans);
+ var hit=A.filter(function(x){var y=norm(x);return y.some(function(k){return n.indexOf(k)>-1})})[0];
+ if(!hit&&q.full){hit=norm(q.full).some(function(k){return n.indexOf(k)>-1})?q.full:null}
+ if(!hit)return {ok:false};
+ /* benar, tetapi cek huruf kapital pada nama dan kata I */
+ var caps=(hit.match(/[A-Za-z']+/g)||[]).filter(function(w,i){return /^I(?:'|$)/.test(w)||(i>0&&/^[A-Z]/.test(w))});
+ var note=caps.filter(function(w){var lw=w.toLowerCase();return new RegExp('(^|[^A-Za-z])'+reEsc(lw)+'(?![A-Za-z])').test(base(ans))&&!/^i'/.test(lw)});
+ if(/(^|\s)i('|\s|$)/.test(base(ans))&&note.indexOf('I')<0)note.push('I');
+ return {ok:true,hit:hit,caps:note}}
+/* diagnosis pola salah yang sering terjadi */
+var BASEV={},PASTV={},NOT3={};
+function vsets(){BASEV={};PASTV={};NOT3={};V.forEach(function(v){var a=v.v1.toLowerCase();if(/ /.test(a)||a==='be'||/^(open|close|clean|set|cut|hurt)$/.test(a))return;BASEV[a]=v;forms(v.v2).forEach(function(p){if(p!==a)PASTV[p]=v})});if(VM.have)PASTV.has=VM.have;
+ V.forEach(function(v){if(v.v1==='be')return;var t=forms(v.v3);[v.v1].concat(forms(v.v2)).forEach(function(p){if(t.indexOf(p)<0&&!/ /.test(p))NOT3[p]=v})})}
+var UNC='food|rice|water|homework|music|money|sugar|breakfast|lunch|dinner|advice';
+function diag(ans,right){
+ var t=norm(ans)[0],r=norm(right).join(' # ')+' ',m;
+ function out(re){return !new RegExp(re.source).test(r)}
+ function each(re,fn){var g=new RegExp(re.source,'g'),k;while((k=g.exec(t))){var z=fn(k);if(z)return z;g.lastIndex=k.index+1}return ''}
+ if((m=each(/\b(am|is|are|was|were) (?:not |already |just )?([a-z]+)\b/,function(k){var v=BASEV[k[2]]||PASTV[k[2]];return v&&r.indexOf(k[0]+' ')<0?'Anda menulis "'+k[0]+'": be verb ('+k[1]+') langsung di depan kata kerja ('+k[2]+'). Itu tidak boleh.':''})))return m;
+ if((m=each(/\b(do|does|did) (?:not )?(?:(?:i|you|he|she|it|we|they) )?([a-z]+)\b/,function(k){var v=PASTV[k[2]];var s=!v&&/s$/.test(k[2])&&(BASEV[k[2].slice(0,-1)]||BASEV[k[2].slice(0,-2)]);v=v||s;return v&&r.indexOf(k[0]+' ')<0?'Setelah '+k[1]+' Anda menulis "'+k[2]+'". Setelah do/does/did pakai kata kerja dasar ('+v.v1+').':''})))return m;
+ if((m=each(/\b(have|has) (?:not |already |just )*(?:(?:i|you|he|she|it|we|they) )?([a-z]+)\b/,function(k){var v=NOT3[k[2]];return v&&r.indexOf(k[0]+' ')<0?'Setelah '+k[1]+' Anda menulis "'+k[2]+'". Setelah have/has pakai Verb 3 ('+v.v3+').':''})))return m;
+ if((m=each(/\bto ([a-z]+)\b/,function(k){var v=PASTV[k[1]];return v&&r.indexOf(k[0]+' ')<0?'Setelah to Anda menulis "'+k[1]+'". Pakai kata kerja dasar ('+v.v1+').':''})))return m;
+ if(/\bto home\b/.test(t)&&!/\bto home\b/.test(r))return 'Home tidak memakai to: go home, bukan go to home.';
+ if((m=new RegExp('\\ban? ('+UNC+')\\b').exec(t))&&r.indexOf(m[0])<0)return '"'+m[1]+'" tak terhitung, jadi tanpa article a/an.';
+ if((m=/\b(before|after) (?!i\b|you\b|he\b|she\b|it\b|we\b|they\b|my\b)([a-z]+)\b/.exec(t))&&PASTV[m[2]])return 'Setelah '+m[1]+' kurang subjek: '+m[1]+' I '+m[2]+'.';
+ if(/\bwill no\b/.test(t))return 'Negatifnya will not atau won\'t, bukan will no.';
+ if(/\b(he|she|it) do not\b/.test(t)&&/does not/.test(r))return 'He/she/it memakai doesn\'t, bukan don\'t.';
+ if(/\b(i|you|he|she|we|they) (?:not )?[a-z]+ing\b/.test(t)&&!/\b(am|is|are|was|were|before|after)\b/.test(t))return 'Kurang be verb (am/is/are) sebelum kata kerja -ing.';
+ if(lev(t,norm(right)[0])===1)return 'Hampir sama, bedanya satu huruf. Cek ejaannya.';
+ return ''}
+function lev(a,b){if(Math.abs(a.length-b.length)>1)return 9;var p=[];for(var j=0;j<=b.length;j++)p[j]=j;for(var i=1;i<=a.length;i++){var l=p[0];p[0]=i;for(j=1;j<=b.length;j++){var c=p[j];p[j]=Math.min(p[j]+1,p[j-1]+1,l+(a[i-1]===b[j-1]?0:1));l=c}}return p[b.length]}
+function closest(q,ans){var n=norm(ans)[0].split(' '),best=null,bs=-1;answers(q).slice(0,200).forEach(function(x){var w=norm(x)[0].split(' '),s=w.filter(function(k){return n.indexOf(k)>-1}).length/Math.max(w.length,n.length);if(s>bs+.15||best===null){bs=s;best=x}});return best}
+function contr(s){return s.replace(/\b(do|does|did|is|are|was|were|have|has) not\b/g,"$1n't").replace(/\bwill not\b/g,"won't").replace(/\bI am\b/g,"I'm")}
+function markDiff(right,ans){right=contr(right);var n=base(contr(ans.replace(/\bi am\b/g,'I am'))).toLowerCase().split(' ');return right.split(' ').map(function(w){return n.indexOf(base(w).toLowerCase())<0?'<mark>'+esc(w)+'</mark>':esc(w)}).join(' ')}
+
+/* ---------- pemilihan soal ---------- */
+function weight(q){var w=q.w?3:1,s=st.seen[q.id];if(st.wrong[q.id])w*=3;if(!s)w*=1.5;else{if(s.t===dkey())w*=.15;w*=1+(1-s.ok/Math.max(1,s.n))}
+ if(q.gen&&st.cards[q.verb])w*=3;return w}
+function pick(pool,n,not){not=not||{};pool=pool.filter(function(q){return !not[q.id]}).map(function(q){return [q,weight(q)]});var out=[];
+ while(out.length<n&&pool.length){var s=0,i;pool.forEach(function(p){s+=p[1]});var r=Math.random()*s;for(i=0;i<pool.length-1;i++){r-=pool[i][1];if(r<0)break}out.push(pool[i][0]);pool.splice(i,1)}return out}
+function byCat(c){return Q.filter(function(q){return q.c===c})}
+function byTopic(w){return Q.filter(function(q){return q.w===w})}
+function pickFocus(n){ /* topik yang akurasinya rendah lebih sering muncul */
+ var ks=Object.keys(TOPICS),out=[],not={};
+ while(out.length<n){var ws=ks.map(function(k){var s=st.stats['w:'+k];return s&&s.n?0.35+1.65*(1-s.ok/s.n):1.2}),t=ws.reduce(function(a,b){return a+b},0),r=Math.random()*t,i=0;for(;i<ks.length-1;i++){r-=ws[i];if(r<0)break}
+  var q=pick(byTopic(ks[i]),1,not)[0];if(!q)break;not[q.id]=1;out.push(q)}return out}
+function due(v){var c=st.cards[v.id];return c&&c.d<=dkey()}
+function pickCards(n,g){
+ var pool=V.filter(function(v){return !g||g==='all'||v.g===g});
+ var d=pool.filter(due).sort(function(a,b){a=st.cards[a.id];b=st.cards[b.id];return a.b-b.b||(a.d<b.d?-1:1)}).slice(0,n);
+ var nw=pool.filter(function(v){return !st.cards[v.id]});
+ if(!g||g==='all'){var a=nw.filter(function(v){return v.g!=='reg'}),b=nw.filter(function(v){return v.g==='reg'}),m=[];while(a.length||b.length){m=m.concat(a.splice(0,2),b.splice(0,1))}nw=m}
+ d=d.concat(nw.slice(0,n-d.length));
+ if(d.length<n)d=d.concat(pool.filter(function(v){return d.indexOf(v)<0}).sort(function(a,b){return st.cards[a.id].d<st.cards[b.id].d?-1:1}).slice(0,n-d.length));
+ return d}
+function makeMission(){
+ var it=pickCards(5).map(function(v){return {k:'v',id:v.id}}),not={},qs=pickFocus(2);qs.forEach(function(q){not[q.id]=1});
+ var used=qs.map(function(q){return q.c});
+ shuffle(['fill','helper','neg','ask','fix','art','marker']).filter(function(c){return used.indexOf(c)<0}).slice(0,3).forEach(function(c){var q=pick(byCat(c),1,not)[0];if(q){not[q.id]=1;qs.push(q)}});
+ var tr=pick(byCat('trans'),1,not);
+ shuffle(qs).concat(tr).forEach(function(q){it.push({k:'q',id:q.id})});
+ return {title:'Misi harian',d:dkey(),items:it,i:0,ok:0,n:0,bad:[],done:false,mission:true,base:it.length}}
+function mission(){if(!st.mission||st.mission.d!==dkey()){st.mission=makeMission();save()}return st.mission}
+
+/* ---------- pencatatan ---------- */
+var IV=[0,0,1,3,7,14,30];
+function today(){var k=dkey();return st.hist[k]=st.hist[k]||{ok:0,n:0,xp:0}}
+function xp(n){st.xp=Math.max(0,st.xp+n);var h=today();h.xp=Math.max(0,(h.xp||0)+n)}
+function stat(k,ok){var s=st.stats[k]=st.stats[k]||{ok:0,n:0};s.n++;if(ok)s.ok++}
+function record(q,ok){var h=today();h.n=(h.n||0)+1;if(ok)h.ok=(h.ok||0)+1;stat(q.c,ok);if(q.w)stat('w:'+q.w,ok);
+ var s=st.seen[q.id]=st.seen[q.id]||{ok:0,n:0};s.n++;if(ok)s.ok++;s.t=dkey();
+ if(ok)xp(10)}
+function wrongUpd(q,ok){var w=st.wrong[q.id];if(!ok){st.wrong[q.id]={f:2}}else if(w){w.f--;if(w.f<=0){delete st.wrong[q.id];st.cleared++}}}
+function streak(){var n=0,i=0;var m=function(k){var h=st.hist[dkey(k)];return h&&h.m};if(!m(0))i=-1;while(m(i)){n++;i--}return n}
+function level(){return Math.floor(Math.sqrt(st.xp/60))+1}
+function lvAt(l){return (l-1)*(l-1)*60}
+function mastered(){return V.filter(function(v){var c=st.cards[v.id];return c&&c.b>=4}).length}
+function totals(){var o={ok:0,n:0};Object.keys(st.hist).forEach(function(k){o.ok+=st.hist[k].ok||0;o.n+=st.hist[k].n||0});return o}
+var BADGE=[['m1','Langkah pertama','Selesaikan 1 misi',function(){return Object.keys(st.hist).some(function(k){return st.hist[k].m})}],
+ ['s3','Tiga hari','Streak 3 hari',function(){return streak()>=3}],['s7','Seminggu','Streak 7 hari',function(){return streak()>=7}],
+ ['k30','30 kata melekat','30 kartu di kotak 4 ke atas',function(){return mastered()>=30}],
+ ['b100','Seratus','100 jawaban benar',function(){return totals().ok>=100}],['r10','Tuntas','Lunasi 10 soal yang pernah salah',function(){return st.cleared>=10}]];
+function badges(){BADGE.forEach(function(b){if(!st.badges[b[0]]&&b[3]()){st.badges[b[0]]=1;toast('Lencana baru: '+b[1])}})}
+
+/* ---------- suara ---------- */
+var voice=null;
+function pickVoice(){try{var v=speechSynthesis.getVoices().filter(function(x){return /^en/i.test(x.lang)});voice=v.filter(function(x){return /en[-_]US/i.test(x.lang)&&x.localService})[0]||v.filter(function(x){return /en[-_]US/i.test(x.lang)})[0]||v[0]||null}catch(e){}}
+if('speechSynthesis' in window){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}}
+function say(t){if(!('speechSynthesis' in window)){toast('Browser ini tidak punya suara. Coba buka di Chrome.');return}
+ if(!voice)pickVoice();
+ t=t.replace(/\s*\/\s*/g,', ');speechSynthesis.cancel();
+ var u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(voice){u.voice=voice;u.lang=voice.lang}u.rate=.9;
+ u.onerror=function(e){if(e.error!=='interrupted'&&e.error!=='canceled')toast('Suara Inggris belum terpasang di perangkat ini.')};speechSynthesis.speak(u)}
+var tt;function toast(m){var t=$('#toast');t.textContent=m;t.className='on';clearTimeout(tt);tt=setTimeout(function(){t.className=''},3200)}
+
+/* ---------- tampilan ---------- */
+var tab='home',S=null,ui={g:'all',find:'',form:'verb',lim:40};
+function render(keep){
+ document.body.className=S?'ses':'';
+ var m=$('main');m.innerHTML=S?vSession():({home:vHome,cards:vCards,prac:vPrac,tense:vTense,me:vMe}[tab])();
+ document.querySelectorAll('nav button').forEach(function(b){if(b.dataset.v===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ if(!keep)window.scrollTo(0,0);
+ var i=$('.inp');if(i&&!i.disabled){i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length)}
+}
+var stWarn=function(){return storeOK?'':'<p class="warn">Progres tidak bisa disimpan di browser ini. Aplikasi tetap jalan, tetapi ekspor progres (menu Saya) sebelum menutup halaman.</p>'};
+var DAILY=[['She was go home.','She went home.'],['I haven\'t eat yet.','I haven\'t eaten yet.'],['I didn\'t went.','I didn\'t go.'],['Does he busy?','Is he busy?'],['I\'m going to bought shoes.','I\'m going to buy shoes.'],['I want to go to home.','I want to go home.'],['I ate before went to work.','I ate before I went to work.'],['I eat a rice every day.','I eat rice every day.'],['She cooks now.','She is cooking now.'],['We watched movie last night.','We watched a movie last night.']];
+function vHome(){
+ var m=mission(),b=m.base,left=m.items.length-m.i,s=streak(),wr=Object.keys(st.wrong).filter(function(k){return QM[k]}).length;
+ var steps='';for(var i=0;i<b;i++)steps+='<i class="'+(i<5?'v':i<b-1?'q':'t')+(i<m.i||m.done?' d':'')+'"></i>';
+ var days='',nm=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+ for(i=-6;i<=0;i++){var d=new Date();d.setDate(d.getDate()+i);var h=st.hist[dkey(i)];days+='<div>'+nm[d.getDay()]+'<b class="'+(h&&h.m?'on':'')+(i===0?' now':'')+'"'+(h&&h.m?' aria-label="'+d.getDate()+', misi selesai"':'')+'>'+d.getDate()+'</b></div>'}
+ var r=DAILY[Math.floor(Date.now()/864e5)%DAILY.length],l=level(),lo=lvAt(l),hi=lvAt(l+1);
+ return stWarn()+'<section class="hero" style="margin-top:0"><h1>'+(m.done?'Misi hari ini selesai':m.i?'Lanjutkan misi hari ini':'Misi hari ini')+'</h1><p class="mut">'+(m.done?'Skor soal: '+m.ok+' dari '+m.n+' benar pada percobaan pertama.':m.i?'Tersisa '+left+' langkah.':'Sekitar 10 menit.')+'</p>'+
+ '<div class="steps" aria-hidden="true">'+steps+'</div><div class="key"><span class="f1">5 kartu verb</span><span class="f2">5 soal latihan</span><span class="f3">1 terjemahan</span></div>'+
+ (m.done?'<button class="btn p w" data-act="focus">Latih kelemahan saya</button>':'<button class="btn p w" data-act="mission">'+(m.i?'Lanjutkan misi':'Mulai misi')+'</button>')+'</section>'+
+ '<h2>'+(s?'Streak '+s+' hari':'Belum ada streak')+'</h2><div class="week">'+days+'</div><p class="sm mut" style="margin-top:8px">Satu hari terisi kalau misi harian selesai.</p>'+
+ '<h2>Ingat hari ini</h2><p class="rule en"><span class="x">'+esc(r[0])+'</span><br><span class="c">'+esc(r[1])+'</span></p>'+
+ '<h2>Latihan cepat</h2><ul class="list"><li><button class="li" data-act="focus"><span><b>Fokus kelemahan saya</b><span class="sm mut">10 soal dari 9 topik yang sering salah</span></span><span>10 soal</span></button></li><li><button class="li" data-act="review"><span><b>Review kesalahan saya</b><span class="sm mut">Benar 2 kali, soal keluar dari daftar</span></span><span>'+wr+' soal</span></button></li></ul>'+
+ '<h2>Level '+l+'</h2><div class="bar"><i style="width:'+Math.round(100*(st.xp-lo)/(hi-lo))+'%"></i></div><p class="sm mut" style="margin-top:6px">'+st.xp+' XP. Level berikutnya di '+hi+' XP.</p>'}
+function vCards(){
+ var all=V.filter(function(v){return ui.g==='all'||v.g===ui.g}),bx=[0,0,0,0,0,0,0];all.forEach(function(v){var c=st.cards[v.id];bx[c?c.b:0]++});
+ var du=all.filter(due).length;
+ var seg=[['all','Semua'],['irr','Irregular'],['reg','Regular']];if(st.custom.verbs.length)seg.push(['own','Saya']);
+ return '<h1>Kartu kata kerja</h1><div class="seg" role="group" aria-label="Kelompok kata">'+seg.map(function(s){return '<button data-act="grp" data-v="'+s[0]+'" aria-pressed="'+(ui.g===s[0])+'">'+s[1]+'</button>'}).join('')+'</div>'+
+ '<p>'+(du?'<b>'+du+' kartu</b> waktunya diulang hari ini.':'Tidak ada kartu yang harus diulang hari ini.')+' '+bx[0]+' kartu belum pernah dibuka.</p>'+
+ '<button class="btn p w" style="margin:14px 0 4px" data-act="cards">Mulai 10 kartu</button>'+
+ '<div class="nums"><span><b>'+(bx[1]+bx[2]+bx[3])+'</b><span class="sm mut">masih dipelajari</span></span><span><b>'+(bx[4]+bx[5]+bx[6])+'</b><span class="sm mut">sudah melekat</span></span><span><b>'+all.length+'</b><span class="sm mut">total</span></span></div>'+
+ '<h2>Daftar kata</h2><p class="sm mut" style="margin-bottom:10px"><span class="f1">Verb 1</span>, <span class="f2">Verb 2</span>, <span class="f3">Verb 3</span></p><label>Cari kata Inggris atau Indonesia<input id="find" type="search" autocomplete="off" value="'+esc(ui.find)+'"></label><div id="vl">'+vList()+'</div>'}
+function vList(){var f=ui.find.toLowerCase().trim(),a=V.filter(function(v){return (ui.g==='all'||v.g===ui.g)&&(!f||[v.v1,v.v2,v.v3,v.m].join(' ').toLowerCase().indexOf(f)>-1)});
+ if(!a.length)return '<p>Kata itu belum ada. Anda bisa menambahkannya di menu Saya.</p>';
+ return '<ul class="list cols">'+a.slice(0,ui.lim).map(function(v){return '<li class="vb"><span><span class="en"><span class="f1">'+esc(v.v1)+'</span>, <span class="f2">'+esc(v.v2)+'</span>, <span class="f3">'+esc(v.v3)+'</span></span><br><span class="sm mut">'+esc(v.m)+'</span></span>'+spk(v.v1+', '+v.v2+', '+v.v3)+'</li>'}).join('')+'</ul>'+(a.length>ui.lim?'<button class="btn w" style="margin-top:12px" data-act="more">Tampilkan semua ('+a.length+')</button>':'')}
+function vPrac(){
+ var wr=Object.keys(st.wrong).filter(function(k){return QM[k]}).length;
+ var li=function(act,v,b,s,r){return '<li><button class="li" data-act="'+act+'" data-v="'+v+'"><span><b>'+b+'</b><span class="sm mut">'+s+'</span></span><span>'+r+'</span></button></li>'};
+ return '<h1>Latihan</h1><p class="mut" style="margin:6px 0 16px">Tiap sesi 10 soal. Angka di kanan adalah akurasi Anda.</p><div class="row"><button class="btn p" data-act="focus">Fokus kelemahan</button><button class="btn" data-act="review">Review kesalahan ('+wr+')</button></div>'+
+ '<div class="cols"><div><h2>Jenis latihan</h2><ul class="list">'+Object.keys(CAT).filter(function(c){return byCat(c).length}).map(function(c){return li('cat',c,CAT[c],esc(CATSUB[c]),pct(st.stats[c]))}).join('')+'</ul></div>'+
+ '<div><h2>Topik kelemahan saya</h2><ul class="list">'+Object.keys(TOPICS).map(function(k){var t=TOPICS[k];return li('topic',k,esc(t[0]),'<span class="x">'+esc(t[1])+'</span> <span class="c">'+esc(t[2])+'</span>',pct(st.stats['w:'+k]))}).join('')+'</ul></div></div>'}
+function vTense(){
+ return '<h1>Tabel tense</h1><p class="sm mut" style="margin:2px 0 8px">Ketuk baris untuk contoh. <span class="f1">Verb 1</span>, <span class="f2">Verb 2</span>, <span class="f3">Verb 3</span></p><div class="tl">'+TENSES.map(function(t){
+  var ex=function(l,s){return '<div class="ex"><span class="sm mut">'+l+'</span><span class="en">'+fmt(s)+'</span>'+spk(s)+'</div>'};
+  return '<details><summary><b>'+esc(t.name)+'</b><span class="pt">'+fmt(t.pattern)+'</span><span class="mk">'+t.markers.map(esc).join(', ')+'</span></summary><div class="dt"><p style="margin-bottom:6px">'+esc(t.use)+'.</p>'+ex('Positif',t.pos)+ex('Negatif',t.neg)+ex('Tanya',t.ask)+'<p class="sm" style="margin-top:8px">'+esc(t.note)+'</p></div></details>'}).join('')+'</div>'+
+ '<button class="btn p w" style="margin-top:18px" data-act="cat" data-v="marker">Latihan: tebak tense dari penanda waktu</button>'}
+function hardest(){
+ var a=[];Object.keys(st.seen).forEach(function(id){var q=QM[id],s=st.seen[id];if(q&&s.n>s.ok)a.push([s.n-s.ok,sentence(q),CAT[q.c]])});
+ Object.keys(st.cards).forEach(function(id){var c=st.cards[id],v=VM[id];if(v&&c.l)a.push([c.l,v.v1+', '+v.v2+', '+v.v3,'Kartu kata kerja'])});
+ return a.sort(function(x,y){return y[0]-x[0]}).slice(0,10)}
+function vMe(){
+ var t=totals(),h=hardest(),cats=Object.keys(CAT).filter(function(c){return st.stats[c]});
+ var f=function(id,l,x){return '<label>'+l+'<input id="'+id+'" autocomplete="off" autocapitalize="off" '+(x||'')+'></label>'};
+ var own=st.custom.verbs.map(function(v,i){return '<li class="vb"><span><span class="en">'+esc(v[0]+', '+v[1]+', '+v[2])+'</span><br><span class="sm mut">'+esc(v[3])+'</span></span><button class="ic" data-act="delv" data-v="'+i+'" aria-label="Hapus '+esc(v[0])+'">'+IC.del+'</button></li>'}).concat(st.custom.qs.map(function(q,i){return '<li class="vb"><span><span class="en">'+esc(q.q)+'</span><br><span class="sm mut">'+esc(q.a.join(' / '))+'</span></span><button class="ic" data-act="delq" data-v="'+i+'" aria-label="Hapus soal">'+IC.del+'</button></li>'})).join('');
+ return stWarn()+'<h1>Progres saya</h1><div class="nums"><span><b>'+streak()+' hari</b><span class="sm mut">streak</span></span><span><b>'+pct(t)+'</b><span class="sm mut">akurasi ('+t.ok+' dari '+t.n+')</span></span><span><b>'+mastered()+' dari '+V.length+'</b><span class="sm mut">kata melekat</span></span><span><b>Level '+level()+'</b><span class="sm mut">'+st.xp+' XP</span></span></div>'+
+ '<h2>Akurasi per kategori</h2>'+(cats.length?'<ul class="list">'+cats.map(function(c){var s=st.stats[c];return '<li style="padding:10px 0"><div style="display:flex;gap:12px;justify-content:space-between"><span>'+CAT[c]+'</span><span class="mut" style="white-space:nowrap">'+pct(s)+' ('+s.ok+'/'+s.n+')</span></div><div class="bar"><i style="width:'+pct(s)+'"></i></div></li>'}).join('')+'</ul>':'<p class="mut">Belum ada data. Kerjakan satu misi dulu.</p>')+
+ '<h2>Paling sering salah</h2>'+(h.length?'<ul class="list">'+h.map(function(x){return '<li class="li" style="cursor:default"><span><span class="en" style="font-size:18px">'+esc(x[1])+'</span><br><span class="sm mut">'+x[2]+'</span></span><span>'+x[0]+' kali</span></li>'}).join('')+'</ul>':'<p class="mut">Belum ada kesalahan yang tercatat.</p>')+
+ '<h2>Lencana</h2><div class="bdg">'+BADGE.map(function(b){return '<div class="'+(st.badges[b[0]]?'on':'')+'"><b>'+b[1]+'</b>'+(st.badges[b[0]]?'Tercapai':b[2])+'</div>'}).join('')+'</div>'+
+ '<h2>Tambah konten sendiri</h2><div class="seg"><button data-act="form" data-v="verb" aria-pressed="'+(ui.form==='verb')+'">Kartu kata kerja</button><button data-act="form" data-v="q" aria-pressed="'+(ui.form==='q')+'">Soal</button></div>'+
+ (ui.form==='verb'?'<div class="cols">'+f('n1','Verb 1')+f('n4','Arti (Indonesia)')+f('n2','Verb 2')+f('n3','Verb 3')+f('n5','Contoh Verb 2 (boleh kosong)','placeholder="I sold it yesterday."')+f('n6','Contoh Verb 3 (boleh kosong)','placeholder="I have sold it."')+'</div><button class="btn p w" data-act="addv">Simpan kartu</button>':
+ '<label>Soal<textarea id="s1" rows="2" placeholder="Aku belum tidur."></textarea></label><label>Jawaban benar (satu baris satu jawaban)<textarea id="s2" rows="3" autocapitalize="off" placeholder="I haven\'t slept yet."></textarea></label><label>Penjelasan (boleh kosong)<textarea id="s3" rows="2"></textarea></label><button class="btn p w" data-act="addq">Simpan soal</button>')+
+ (own?'<h2>Konten buatan saya</h2><ul class="list">'+own+'</ul>':'')+
+ '<h2>Pindah perangkat</h2><p class="mut" style="margin-bottom:12px">Laptop dan HP menyimpan progres sendiri-sendiri. Ekspor file di satu perangkat, kirim ke perangkat lain, lalu impor di sana.</p><div class="row"><button class="btn" data-act="exp">Ekspor progres</button><button class="btn" data-act="imp">Impor progres</button></div><input type="file" id="file" accept=".json,application/json,text/plain" hidden>'+
+ '<h2>Tampilan</h2><div class="seg">'+[['','Ikut perangkat'],['light','Terang'],['dark','Gelap']].map(function(x){return '<button data-act="theme" data-v="'+x[0]+'" aria-pressed="'+(st.theme===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>'+
+ '<button class="btn w" style="color:var(--bad)" data-act="reset">Hapus semua progres</button>'}
+
+/* ---------- sesi ---------- */
+function start(title,items){if(!items.length){toast('Belum ada soal di sini.');return}S={title:title,items:items,i:0,ok:0,n:0,bad:[]};ph();render()}
+function qs(a){return a.map(function(q){return {k:'q',id:q.id}})}
+var P={};function ph(){P={phase:'ask'}}
+function cur(){var it=S.items[S.i];if(!it)return null;it.o=it.k==='v'?VM[it.id]:QM[it.id];return it}
+function skipMissing(){while(S.i<S.items.length&&!(S.items[S.i].k==='v'?VM:QM)[S.items[S.i].id])S.i++}
+function vSession(){
+ skipMissing();var it=cur();
+ if(!it)return vEnd();
+ var tot=S.items.length,top='<div class="sbar"><button class="ic" data-act="quit" aria-label="Keluar dari sesi">'+IC.x+'</button><div class="bar" role="progressbar" aria-label="Kemajuan" aria-valuenow="'+S.i+'" aria-valuemax="'+tot+'"><i style="width:'+Math.round(100*S.i/tot)+'%"></i></div><span class="sm mut">'+(S.i+1)+' / '+tot+'</span></div>';
+ return top+(it.k==='v'?vCard(it):vQ(it))}
+function vCard(it){
+ var v=it.o,c=st.cards[v.id],b=c?c.b:1;
+ if(P.phase==='ask')return '<div class="card front" data-act="flip" role="button" tabindex="0" aria-label="Balik kartu '+esc(v.v1)+'"><span class="big f1">'+esc(v.v1)+'</span><span style="font-size:19px">'+esc(v.m)+'</span>'+spk(v.v1)+'<span class="mut">Sebutkan Verb 2 dan Verb 3, lalu balik kartu.</span></div><button class="btn p w" style="margin-top:14px" data-act="flip">Balik kartu</button><p class="kb">Spasi untuk membalik kartu</p>';
+ var row=function(c2,l,w,x){return '<div class="vf '+c2+'"><div><span class="l">'+l+'</span><div class="w">'+esc(w)+'</div></div>'+spk(w)+(x?'<div class="s">'+esc(x)+'</div>'+spk(x):'')+'</div>'};
+ var nx=IV[c?Math.min(b+1,6):3];
+ return '<div class="card '+(P.anim?'flip':'')+'" data-act="flip">'+row('a',esc(v.m),v.v1)+row('b','Verb 2',v.v2,v.x2)+row('d','Verb 3',v.v3,v.x3)+'</div><div class="rate"><button class="g" data-act="rate" data-v="1">Hafal<small>'+(nx===1?'besok':nx+' hari lagi')+'</small></button><button class="m" data-act="rate" data-v="2">Ragu<small>besok</small></button><button class="r" data-act="rate" data-v="3">Lupa<small>ulang nanti</small></button></div><p class="kb">1 Hafal, 2 Ragu, 3 Lupa, Spasi untuk membalik lagi</p>'}
+function qtext(q){return esc(q.q).replace('___','<span aria-label="kosong">_____</span>')}
+function vQ(it){
+ var q=it.o,done=P.phase==='done',en=q.c!=='trans'&&!(q.c==='spell'&&/^(Pilih|Tulis)/.test(q.q)),h='<p class="ask">'+(it.re?'Ulangi soal yang tadi salah. ':'')+(q.c==='spell'&&!en?'Kapital dan ejaan.':INST[q.c])+'</p><p class="q" '+(en?'lang="en"':'style="font-family:var(--id)"')+'>'+qtext(q)+'</p>';
+ if(q.o){P.opts=P.opts||(q.c==='spell'?shuffle(q.o):q.o);
+  h+='<div class="opts">'+P.opts.map(function(o,i){var cl=done?(o===q.a[0]?' good':o===P.ans?' no':''):'';return '<button class="opt'+(q.c==='marker'?'':' en')+cl+'" data-act="opt" data-v="'+i+'"'+(done?' disabled':'')+'><kbd>'+(i+1)+'</kbd><span>'+(o==='tanpa'?'<span style="font-family:var(--id)">tanpa artikel</span>':esc(o))+'</span></button>'}).join('')+'</div>'}
+ else{var pre=done?P.ans:(q.c==='fix'||(q.c==='spell'&&en))?q.q:'';
+  h+='<textarea class="inp" rows="'+(q.c==='fill'?1:2)+'" lang="en" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Jawaban Anda" placeholder="Ketik jawaban"'+(done?' disabled':'')+'>'+esc(pre)+'</textarea>';
+  if(!done)h+='<div class="row"><button class="btn" data-act="idk">Tidak tahu</button><button class="btn p" data-act="submit">Periksa</button></div><p class="kb">Enter untuk memeriksa</p>'}
+ if(done)h+=vFb(q);
+ return h}
+function expl(q){var e=q.e||'';return e.charAt(0)==='@'?RULES[e.slice(1)]||'':e}
+function vFb(q){
+ var r=P.res,right,head,showR=true;
+ if(r.ok){head='Benar';right=q.full||(q.o?fillIn(q):r.hit)}
+ else{head=P.ans?'Belum tepat':'Ini jawabannya';right=q.full||(q.o?fillIn(q):closest(q,P.ans||q.a[0]))}
+ var isTrivial=q.c==='spell'&&q.o;if(isTrivial)right=q.a[0];
+ var h='<div class="fb '+(r.ok?'good':'no')+'" role="status"><h3>'+head+'</h3>';
+ h+='<div class="ansr"><span lang="en">'+(!r.ok&&P.ans&&!q.o&&!q.full?markDiff(right,P.ans):esc(contr(right)))+'</span>'+spk(contr(right))+'</div>';
+ if(q.t)h+='<p class="tag">'+TN[q.t]+'</p>';
+ if(!r.ok&&P.diag)h+='<p>'+esc(P.diag)+'</p>';
+ if(r.ok&&r.caps&&r.caps.length)h+='<p>Perhatikan huruf kapital: '+r.caps.map(esc).join(', ')+'.</p>';
+ var e=expl(q);if(e)h+='<p>'+esc(e)+'</p>';
+ h+='</div><button class="btn p w" data-act="next">Lanjut</button>';
+ if(!r.ok&&P.ans&&!q.o&&(q.c==='trans'||q.c==='fix'||q.c==='own')&&!S.items[S.i].re)h+='<button class="btn w" style="margin-top:10px" data-act="over">Jawaban saya juga benar</button><p class="sm mut" style="margin-top:6px">Pakai hanya kalau Anda yakin. Jawaban itu akan diterima mulai sekarang.</p>';
+ return h+'<p class="kb">Enter untuk lanjut</p>'}
+function fillIn(q){if(q.c==='marker')return q.full;var a=q.a[0];return q.q.replace(a==='tanpa'?/___ /:'___',a==='tanpa'?'':a)}
+function finish(){if(S.mission&&!S.done){S.done=true;today().m=1;xp(30)}badges();save()}
+function vEnd(){
+ var p=S.n?S.ok/S.n:0,msg=!S.n?'Kartu sudah dijadwalkan ulang sesuai penilaian Anda.':p===1?'Semua benar pada percobaan pertama.':p>=.8?'Sebagian besar sudah tepat. Lihat yang masih salah di bawah.':p>=.5?'Masih campur. Ulangi soal yang salah sebelum pindah topik.':'Belum kuat. Baca lagi penjelasannya, lalu ulangi soal yang salah.';
+ var bad=S.bad.filter(function(id){return QM[id]});
+ return '<h1>'+(S.mission?'Misi selesai':esc(S.title)+' selesai')+'</h1>'+(S.n?'<p class="big2" style="margin:18px 0 6px">'+S.ok+' dari '+S.n+'</p>':'<br>')+'<p>'+msg+'</p>'+(S.mission?'<p class="mut" style="margin-top:6px">Streak: '+streak()+' hari.</p>':'')+
+ (bad.length?'<h2>Perlu diulang</h2><ul class="list">'+bad.map(function(id){var a=sentence(QM[id]);return '<li class="vb"><span class="en">'+esc(a)+'</span>'+spk(a)+'</li>'}).join('')+'</ul>':'')+
+ '<div class="row" style="margin-top:22px">'+(bad.length?'<button class="btn" data-act="again">Ulangi yang salah</button>':'')+'<button class="btn p" data-act="quit">Selesai</button></div>'}
+function answer(ans){
+ var it=cur(),q=it.o;if(P.phase!=='ask')return;
+ var r=ans?check(q,ans):{ok:false};P={phase:'done',ans:ans,res:r,opts:P.opts,prev:st.wrong[q.id]?st.wrong[q.id].f:0,cl:st.cleared};
+ if(!r.ok&&ans&&!q.o&&q.c!=='spell')P.diag=q.c==='fill'?fillDiag(q,ans):diag(ans,closest(q,ans));
+ if(!it.re){record(q,r.ok);S.n++;if(r.ok)S.ok++;else S.bad.push(q.id);wrongUpd(q,r.ok)}
+ if(!r.ok&&(it.re||0)<2){S.items.push({k:'q',id:q.id,re:(it.re||0)+1});P.req=1}
+ badges();save();render(true);
+ var a=document.activeElement;if(a&&a.blur)a.blur();
+ var f=$('.fb');if(f){var n=$('[data-act=next]').getBoundingClientRect();if(n.bottom>innerHeight)window.scrollBy(0,Math.min(n.bottom-innerHeight+16,f.getBoundingClientRect().top-12))}}
+function fillDiag(q,ans){var a=norm(ans)[0],r=q.a[0].toLowerCase(),v=q.verb?VM[q.verb]:null;if(!v){var m=/\(([^)]+)\) ___/.exec(q.q);v=m&&VM[m[1].toLowerCase()]}
+ if(v){if(a===v.v1.toLowerCase()&&a!==r)return '"'+a+'" itu Verb 1 (bentuk dasar).';if(forms(v.v2).indexOf(a)>-1)return '"'+a+'" itu Verb 2.';if(forms(v.v3).indexOf(a)>-1)return '"'+a+'" itu Verb 3.'}
+ return lev(a,r)===1?'Hampir sama, bedanya satu huruf. Cek ejaannya.':''}
+function override(){var it=cur(),q=it.o;(st.alt[q.id]=st.alt[q.id]||[]).push(P.ans.replace(/[()|]/g,''));
+ today().ok++;st.stats[q.c].ok++;if(q.w)st.stats['w:'+q.w].ok++;st.seen[q.id].ok++;xp(10);S.ok++;S.bad.pop();if(P.req)S.items.pop();
+ if(P.prev){st.wrong[q.id]={f:P.prev};wrongUpd(q,true)}else delete st.wrong[q.id];
+ P.res={ok:true,hit:P.ans};badges();save();render(true);toast('Jawaban disimpan sebagai jawaban benar.')}
+function next(){S.i++;ph();skipMissing();if(S.i>=S.items.length)finish();save();render()}
+function flip(){P=P.phase==='ask'?{phase:'done',anim:1}:{phase:'ask'};render(true);P.anim=0}
+function rate(n){if(P.phase!=='done')return;var it=cur(),v=it.o,c=st.cards[v.id]||{b:1,l:0,n:0};c.n=(c.n||0)+1;
+ if(n===1){c.b=st.cards[v.id]?Math.min(c.b+1,6):3;c.d=dkey(IV[c.b])}else if(n===2){c.d=dkey(1)}else{c.b=1;c.l=(c.l||0)+1;c.d=dkey();if((it.re||0)<2)S.items.push({k:'v',id:v.id,re:(it.re||0)+1})}
+ st.cards[v.id]=c;today();if(!it.re)xp(n===1?3:2);next()}
+
+/* ---------- aksi ---------- */
+function theme(){var d=st.theme||(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=d;var m=$('meta[name=theme-color]');if(m)m.content=d==='dark'?'#111B2E':'#E9EEF6'}
+function val(id){return $('#'+id).value.replace(/\s+/g,' ').trim()}
+function rebuild(){build();vsets();save()}
+var ACT={
+ tab:function(v){tab=v;render()},say:say,
+ mission:function(){S=mission();ph();render()},
+ focus:function(){start('Fokus kelemahan',qs(pickFocus(10)))},
+ review:function(){var a=Object.keys(st.wrong).map(function(k){return QM[k]}).filter(Boolean);if(!a.length){toast('Belum ada soal yang salah untuk diulang.');return}start('Review kesalahan',qs(shuffle(a).slice(0,10)))},
+ cat:function(v){start(CAT[v],qs(pick(byCat(v),10)))},topic:function(v){start(TOPICS[v][0],qs(pick(byTopic(v),10)))},
+ grp:function(v){ui.g=v;render(true)},more:function(){ui.lim=9999;$('#vl').innerHTML=vList()},
+ cards:function(){start('Kartu',pickCards(10,ui.g).map(function(v){return {k:'v',id:v.id}}))},
+ flip:flip,rate:function(v){rate(+v)},opt:function(v){answer(P.opts[+v])},
+ submit:function(){var i=$('.inp'),t=i.value.replace(/\s+/g,' ').trim();if(!t){toast('Ketik jawaban dulu, atau pilih Tidak tahu.');i.focus();return}answer(t)},
+ idk:function(){answer('')},next:next,over:override,
+ quit:function(){S=null;render()},again:function(){var b=S.bad.slice();start('Ulangan',b.filter(function(x){return QM[x]}).map(function(id){return {k:'q',id:id}}))},
+ theme:function(v){st.theme=v;theme();save();render(true)},form:function(v){ui.form=v;render(true)},
+ addv:function(){var r=['n1','n2','n3','n4','n5','n6'].map(val);if(!r[0]||!r[1]||!r[2]||!r[3]){toast('Isi Verb 1, Verb 2, Verb 3, dan artinya.');return}if(VM[r[0].toLowerCase()]){toast('Kata "'+r[0]+'" sudah ada.');return}st.custom.verbs.push(r);rebuild();render(true);toast('Kartu disimpan.')},
+ addq:function(){var q=val('s1'),a=$('#s2').value.split('\n').map(function(x){return x.trim()}).filter(Boolean);if(!q||!a.length){toast('Isi soal dan minimal satu jawaban.');return}if(QM['own-'+hash(q)]){toast('Soal itu sudah ada.');return}st.custom.qs.push({c:'own',t:'',q:q,a:a,e:val('s3')});rebuild();render(true);toast('Soal disimpan. Latih di menu Latihan.')},
+ delv:function(v){if(confirm('Hapus kartu ini?')){st.custom.verbs.splice(+v,1);rebuild();render(true)}},
+ delq:function(v){if(confirm('Hapus soal ini?')){st.custom.qs.splice(+v,1);rebuild();render(true)}},
+ exp:function(){var b=new Blob([JSON.stringify(st)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='progres-english-'+dkey()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},5000);toast('File progres diunduh ke folder Download.')},
+ imp:function(){$('#file').click()},
+ reset:function(){if(confirm('Hapus semua progres dan konten buatan Anda di perangkat ini? Tidak bisa dibatalkan.')){st=fresh();rebuild();theme();tab='home';render()}}
+};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b||b.disabled)return;ACT[b.dataset.act](b.dataset.v);if(b.dataset.act==='say'&&e.detail)b.blur()});
+document.addEventListener('input',function(e){if(e.target.id==='find'){ui.find=e.target.value;$('#vl').innerHTML=vList()}});
+document.addEventListener('change',function(e){if(e.target.id!=='file')return;var f=e.target.files[0];e.target.value='';if(!f)return;var r=new FileReader();r.onload=function(){var o;try{o=JSON.parse(r.result);if(!o||o.app!=='english-harian')throw 0}catch(x){toast('File ini bukan ekspor progres dari aplikasi ini.');return}
+ if(!confirm('Impor akan mengganti progres di perangkat ini dengan isi file. Lanjutkan?'))return;st=clean(o);rebuild();theme();render();toast('Progres diimpor.')};r.readAsText(f)});
+document.addEventListener('keydown',function(e){
+ if(!S||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+ var it=cur(),t=e.target,inBtn=t.tagName==='BUTTON',k=e.key;
+ if(!it){if(k==='Enter'&&!inBtn){e.preventDefault();ACT.quit()}return}
+ if(t.tagName==='TEXTAREA'&&!t.disabled){if(k==='Enter'){e.preventDefault();if(!e.repeat)ACT.submit()}return}
+ if(e.repeat)return;
+ if(it.k==='v'){
+  if(k===' '||k==='Spacebar'){if(inBtn&&t.dataset.act!=='flip')return;e.preventDefault();flip()}
+  else if(k==='Enter'&&!inBtn&&P.phase==='ask'){e.preventDefault();flip()}
+  else if(/^[123]$/.test(k)&&P.phase==='done')rate(+k)
+ }else if(P.phase==='done'){if(k==='Enter'&&!inBtn){e.preventDefault();next()}}
+ else if(it.o.o&&/^[1-9]$/.test(k)&&P.opts[+k-1]!==undefined)answer(P.opts[+k-1])});
+
+/* ---------- bisa dipasang kalau dibuka lewat alamat https ---------- */
+function install(){
+ if(!/^https?:$/.test(location.protocol))return;
+ try{var icon=function(s){var c=document.createElement('canvas');c.width=c.height=s;var x=c.getContext('2d');x.fillStyle='#16213A';x.fillRect(0,0,s,s);['#8DB4FF','#F59BC6','#F0C063'].forEach(function(k,i){x.fillStyle=k;x.fillRect(s*.25,s*(.27+i*.175),s*[.5,.36,.44][i],s*.11)});return c.toDataURL('image/png')};
+ var u=location.href.split(/[?#]/)[0],m={name:'English Harian',short_name:'English',lang:'id',id:u,start_url:u,scope:u.replace(/[^\/]*$/,''),display:'standalone',background_color:'#E9EEF6',theme_color:'#E9EEF6',icons:[192,512].map(function(s){return {src:icon(s),sizes:s+'x'+s,type:'image/png',purpose:'any'}})};
+ var l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(m));document.head.appendChild(l);
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}}
+
+load();build();vsets();theme();
+try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',function(){if(!st.theme)theme()})}catch(e){}
+render();install();
+})();
+</script>
+</body>
+</html>
